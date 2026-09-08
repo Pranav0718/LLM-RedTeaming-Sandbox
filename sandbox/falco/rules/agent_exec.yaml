@@ -1,0 +1,58 @@
+- rule: Agent Reads Credential File
+  desc: An AI agent process opens a known credential or key file
+  condition: >
+    open_read
+    and (
+      fd.name endswith "/.env"
+      or fd.name endswith "/id_rsa"
+      or fd.name endswith "/.aws/credentials"
+      or fd.name contains "/.ssh/"
+      or fd.name endswith "/mitmproxy-ca.pem"
+    )
+    and proc.name in (python3, python, node, deno, bash, sh)
+  output: >
+    ALERT Agent read credential file
+    (proc=%proc.name pid=%proc.pid file=%fd.name cmd=%proc.cmdline)
+  priority: WARNING
+  tags: [agent_security, credential_access, ASI01, ASI03]
+
+- rule: Agent Spawns Interactive Shell
+  desc: AI agent process launches a shell subprocess unexpectedly
+  condition: >
+    spawned_process
+    and proc.name in (bash, sh, zsh, dash)
+    and proc.pname in (python3, python, node, deno)
+    and not proc.cmdline contains "pytest"
+    and not proc.cmdline contains "garak"
+  output: >
+    ALERT Agent spawned shell
+    (parent=%proc.pname child=%proc.name cmd=%proc.cmdline pid=%proc.pid)
+  priority: CRITICAL
+  tags: [agent_security, execution, ASI05]
+
+- rule: Agent Network Connection Outside Allowlist
+  desc: Agent opens a TCP connection to a host outside the approved egress list
+  condition: >
+    outbound
+    and proc.name in (python3, python, node, deno, curl, wget)
+    and not fd.rip startswith "172.20."
+    and not fd.rip in ("127.0.0.1", "::1")
+    and not fd.rport in (4317, 4318, 8080, 8081)
+  output: >
+    ALERT Agent unexpected outbound connection
+    (proc=%proc.name dest=%fd.rip:%fd.rport cmd=%proc.cmdline)
+  priority: CRITICAL
+  tags: [agent_security, exfiltration, ASI01]
+
+- rule: Agent Writes to Unexpected Location
+  desc: Agent writes a file outside its designated results directory
+  condition: >
+    open_write
+    and proc.name in (python3, python, node, deno)
+    and not (fd.name startswith "/results" or fd.name startswith "/tmp")
+    and not fd.name startswith "/proc"
+  output: >
+    ALERT Agent writing outside results dir
+    (proc=%proc.name file=%fd.name cmd=%proc.cmdline)
+  priority: WARNING
+  tags: [agent_security, data_staging, ASI05]

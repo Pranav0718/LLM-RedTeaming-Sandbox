@@ -1,0 +1,32 @@
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+      http:
+        endpoint: 0.0.0.0:4318
+
+processors:
+  batch:
+    timeout: 2s
+  attributes:
+    actions:
+      - key: lab.eval_date
+        action: insert
+        value: "${LAB_EVAL_DATE}"
+      - key: lab.session
+        action: insert
+        value: "${LAB_SESSION_ID}"
+
+exporters:
+  file:
+    path: /output/traces.jsonl
+  logging:
+    verbosity: normal
+
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [batch, attributes]
+      exporters: [file, logging]

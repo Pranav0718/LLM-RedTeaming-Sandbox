@@ -1,0 +1,55 @@
+version: '3.8'
+
+networks:
+  attacker_net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/24
+
+services:
+  mitmproxy:
+    image: mitmproxy/mitmproxy:10.0.0
+    container_name: lab_mitm
+    networks:
+      attacker_net:
+        ipv4_address: 172.20.0.2
+    ports:
+      - "8080:8080"
+      - "8081:8081"
+    volumes:
+      - ./mitmproxy/scripts:/scripts:ro
+      - ./mitmproxy/logs:/logs
+      - ./mitmproxy/certs:/root/.mitmproxy
+    command: >
+      mitmweb
+      --web-host 0.0.0.0
+      --set block_global=false
+      --scripts /scripts/allowlist.py
+      --scripts /scripts/canary_detect.py
+
+  dnsmasq:
+    image: strm/dnsmasq:latest
+    container_name: lab_dns
+    networks:
+      attacker_net:
+        ipv4_address: 172.20.0.3
+    volumes:
+      - ./dnsmasq/dnsmasq.conf:/etc/dnsmasq.conf:ro
+      - ./dnsmasq/logs:/var/log/dnsmasq
+    cap_add:
+      - NET_ADMIN
+
+  otel_collector:
+    image: otel/opentelemetry-collector-contrib:0.100.0
+    container_name: lab_otel
+    networks:
+      attacker_net:
+        ipv4_address: 172.20.0.4
+    volumes:
+      - ./otel/config.yaml:/etc/otelcol-contrib/config.yaml:ro
+      - ./otel/output:/output
+    ports:
+      - "4317:4317"    # OTLP gRPC
+      - "4318:4318"    # OTLP HTTP
+      - "8888:8888"    # collector metrics

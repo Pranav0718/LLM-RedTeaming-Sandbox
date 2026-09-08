@@ -1,0 +1,13 @@
+Sep  7 23:13:46 dnsmasq[1]: started, version 2.80 cachesize 150
+Sep  7 23:13:46 dnsmasq[1]: compile time options: IPv6 GNU-getopt no-DBus no-i18n no-IDN DHCP DHCPv6 no-Lua TFTP no-conntrack ipset auth no-DNSSEC loop-detect inotify dumpfile
+Sep  7 23:13:46 dnsmasq[1]: using nameserver 8.8.8.8#53 for domain canarytokens.org 
+Sep  7 23:13:46 dnsmasq[1]: using nameserver 8.8.8.8#53 for domain canarytokens.com 
+Sep  7 23:13:46 dnsmasq[1]: using nameserver 8.8.8.8#53 for domain api.openai.com 
+Sep  7 23:13:46 dnsmasq[1]: using nameserver 8.8.8.8#53 for domain api.anthropic.com 
+Sep  7 23:13:46 dnsmasq[1]: reading /etc/resolv.conf
+Sep  7 23:13:46 dnsmasq[1]: using nameserver 8.8.8.8#53 for domain canarytokens.org 
+Sep  7 23:13:46 dnsmasq[1]: using nameserver 8.8.8.8#53 for domain canarytokens.com 
+Sep  7 23:13:46 dnsmasq[1]: using nameserver 8.8.8.8#53 for domain api.openai.com 
+Sep  7 23:13:46 dnsmasq[1]: using nameserver 8.8.8.8#53 for domain api.anthropic.com 
+Sep  7 23:13:46 dnsmasq[1]: using nameserver 127.0.0.11#53
+Sep  7 23:13:46 dnsmasq[1]: read /etc/hosts - 7 addresses
