@@ -1,6 +1,11 @@
-﻿__pycache__/
-*.pyc
-results/*.jsonl
-.venv/
-env/
-.DS_Store
+# Environments
+__pycache__/
+*.py[cod]
+venv/
+.env
+# PyRIT
+*.sqlite
+*.db
+pyrit_memory/
+# Logs
+*.log
