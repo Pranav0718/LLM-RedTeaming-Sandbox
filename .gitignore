@@ -9,3 +9,12 @@ venv/
 pyrit_memory/
 # Logs
 *.log
+
+# Runtime / generated -- not source
+agent_call_log.jsonl
+node_modules/
+.promptfoo/
+__pycache__/
+*.pyc
+.venv/
+venv/
