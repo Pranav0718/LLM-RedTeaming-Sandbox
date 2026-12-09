@@ -1,12 +1,17 @@
 # Environments
+.env
+venv/
+.venv/
+
+# Python
 __pycache__/
 *.py[cod]
-venv/
-.env
+
 # PyRIT
 *.sqlite
 *.db
 pyrit_memory/
+
 # Logs
 *.log
 
@@ -14,7 +19,3 @@ pyrit_memory/
 agent_call_log.jsonl
 node_modules/
 .promptfoo/
-__pycache__/
-*.pyc
-.venv/
-venv/

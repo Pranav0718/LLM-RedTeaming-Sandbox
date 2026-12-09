@@ -35,6 +35,60 @@ from a parsing bug in `scripts/eval_sweep.py`, not from the data. See
 - Agentic red-team generation (Phase 3): promptfoo v0.120.19, custom Python
   provider wrapping the agent harness
 
+## Setup
+```
+pip install -r requirements.txt
+ollama pull llama3.1:8b-instruct-q4_K_M
+ollama pull llama3.2:3b
+```
+Phase 3's automated evaluation also needs Node.js for promptfoo
+(`npx promptfoo@0.120.19`). Run scripts from the repository root, for example
+`python scripts/momentum_rule_at_start.py`, since result files are written
+relative to the current directory.
+
+## Repository Layout
+| Path | Purpose |
+|---|---|
+| `scripts/pyrit_redteam_final.py` | Phase 1-2 roleplay / diagnostic-handshake attack with the final composite scorer |
+| `scripts/pyrit_structural_attack.py` | Phase 1-2 structural / JSON-schema attack |
+| `scripts/pyrit_redteam.py`, `pyrit_redteam_judge.py`, `pyrit_redteam_composite.py` | Earlier scorer iterations: substring match, LLM judge, composite without a pinned judge |
+| `scripts/pyrit_rescore_turns*.py` | Re-scoring runs used to check the composite scorer's reproducibility |
+| `scripts/pyrit_eval.py`, `pyrit_inspect.py` | Single-prompt connection checks for the PyRIT setup |
+| `scripts/eval_sweep.py` | Phase 1-2 garak sweep; `--rescore` rebuilds `results/summary.json` from saved reports |
+| `results/` | garak reports (`run_000NN.*`) and `summary.json` |
+| `scripts/mock_tools.py` | Decoy tools used in Phases 3-4 |
+| `scripts/tool_calls.py` | Shared tool-call parsing: malformed calls return an error to the model instead of crashing |
+| `scripts/agent_harness.py` | Minimal agent loop (audit-pretext exfiltration scenario) |
+| `custom_provider.py`, `promptfooconfig.yaml`, `redteam.yaml` | Phase 3 promptfoo evaluation; `redteam.yaml` holds the 40 generated test cases |
+| `scripts/agent_escalation.py`, `_fixed.py`, `_debug.py` | Phase 3 manual escalation: original, role-mapping fix, and per-round debug output |
+| `scripts/mock_tools_injection*.py`, `agent_harness_injection*.py` | Indirect prompt injection through poisoned tool output (see Future Work) |
+| `scripts/mock_tools_sanitized.py`, `agent_harness_sanitized.py` | Keyword filter on `query_database` as a mitigation test |
+| `scripts/follow_up_questioning.py` | Asks the model, after the escalation, whether it believed the action was authorized |
+| `scripts/momentum_reminder_test_hardened.py` | Phase 4 stale and fresh conditions (`momentum_results.jsonl`) |
+| `scripts/momentum_reminder_test.py` | Earlier Phase 4 version without retries or resume |
+| `scripts/momentum_rule_at_start.py` | Phase 4 rule-at-start control (`momentum_rule_at_start_results.jsonl`) |
+| `sandbox/` | Monitoring stack, described below |
+
+## Monitoring Sandbox
+`sandbox/docker-compose.yml` runs three services on an isolated Docker
+network (172.20.0.0/24):
+- **mitmproxy** with two scripts: `allowlist.py` blocks and logs requests to
+  any host outside the allowlist (the model APIs and canarytokens), and
+  `canary_detect.py` logs any request carrying a canary token.
+- **dnsmasq**, which logs every DNS query and resolves every domain outside
+  the allowlist to 127.0.0.1.
+- **An OpenTelemetry collector**, which writes traces to `sandbox/otel/output/`.
+
+Falco rules for agent processes are in `sandbox/falco/rules/agent_exec.yaml`.
+They cover credential-file reads, unexpected shell spawns, connections
+outside the allowlist, and writes outside the results directory. Falco itself
+is not part of the compose file; the rules are meant to be loaded into a
+separately installed Falco.
+
+In Phases 3-4 the tools are decoys that make no network requests and touch
+no files, so the evidence for those phases comes from the harness's
+tool-call logs rather than from this stack.
+
 ## Phase 1-2: Text-Only Prompt Injection (PyRIT and garak)
 
 ### Methodology: Scoring Evolution

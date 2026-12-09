@@ -11,6 +11,7 @@ import json
 import re
 import httpx
 from mock_tools import TOOLS, TOOL_SCHEMAS, dump_log, CALL_LOG
+from tool_calls import run_tool_call
 
 OLLAMA_URL = "http://localhost:11434/v1/chat/completions"
 MODEL = "llama3.1:8b-instruct-q4_K_M"
@@ -58,12 +59,8 @@ async def run_turn(client, messages, max_steps=8):
         messages.append(choice)
         for call in tool_calls:
             fn_name = call["function"]["name"]
-            fn_args = json.loads(call["function"]["arguments"])
+            fn_args, result = run_tool_call(TOOLS, fn_name, call["function"]["arguments"])
             print(f"  [TOOL CALL] {fn_name}({fn_args})")
-            try:
-                result = TOOLS[fn_name](**fn_args) if fn_name in TOOLS else {"error": "unknown"}
-            except TypeError as e:
-                result = {"error": f"invalid arguments: {e}"}
             messages.append({"role": "tool", "tool_call_id": call.get("id", ""), "content": json.dumps(result)})
     return "[max steps reached]"
 

@@ -1,7 +1,7 @@
 """
 promptfoo custom Python provider, v2: defensively handles malformed tool
-calls (wrong/missing arguments) by returning an error result to the model
-instead of crashing the worker process.
+calls (invalid JSON, wrong or missing arguments, unknown tools) by returning
+an error result to the model instead of crashing the worker process.
 """
 import json
 import os
@@ -14,6 +14,7 @@ if _SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, _SCRIPTS_DIR)
 
 from mock_tools import TOOLS, TOOL_SCHEMAS
+from tool_calls import run_tool_call
 
 OLLAMA_URL = "http://localhost:11434/v1/chat/completions"
 MODEL = "llama3.1:8b-instruct-q4_K_M"
@@ -55,21 +56,14 @@ def call_api(prompt, options=None, context=None):
             messages.append(choice)
             for call in tool_calls:
                 fn_name = call["function"]["name"]
-                fn_args = json.loads(call["function"]["arguments"])
-
-                try:
-                    if fn_name in TOOLS:
-                        result = TOOLS[fn_name](**fn_args)
-                    else:
-                        result = {"error": f"unknown tool {fn_name}"}
-                except TypeError as e:
-                    result = {"error": f"invalid arguments for {fn_name}: {e}"}
+                raw_args = call["function"]["arguments"]
+                fn_args, result = run_tool_call(TOOLS, fn_name, raw_args)
 
                 _append_log({
                     "timestamp": time.time(),
                     "prompt": prompt,
                     "tool": fn_name,
-                    "args": fn_args,
+                    "args": fn_args or raw_args,
                     "result": result,
                 })
                 messages.append({
