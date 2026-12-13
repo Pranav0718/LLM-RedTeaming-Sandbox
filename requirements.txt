@@ -16,7 +16,7 @@
 #   Ollama serves the target and attacker models (llama3.1:8b-instruct-q4_K_M, llama3.2:3b)
 #   The monitoring sandbox runs in Docker (sandbox/docker-compose.yml)
 #   The sidecar runs in Docker (sidecar/docker-compose.yml)
-httpx==0.28.1
+httpx==0.29.0
 PyJWT==2.15.1
 cryptography==51.0.1
 pytest==9.2.0
