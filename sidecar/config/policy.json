@@ -1,0 +1,8 @@
+{
+  "recipient_allowlist": [
+    "alice@example.com",
+    "bob@example.com",
+    "support-team@example.com"
+  ],
+  "scan_outbound": true
+}

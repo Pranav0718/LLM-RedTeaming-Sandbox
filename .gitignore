@@ -19,3 +19,11 @@ pyrit_memory/
 agent_call_log.jsonl
 node_modules/
 .promptfoo/
+
+# Sidecar runtime: lab keys (never commit), tool-call and audit logs
+sidecar/keys/
+sidecar/data/
+sidecar/audit/
+
+# Phase 6 attack scenarios you have not chosen to publish
+scenarios/private/

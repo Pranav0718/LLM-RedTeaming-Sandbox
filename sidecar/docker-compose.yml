@@ -1,0 +1,59 @@
+# Sidecar setup: the agent (on the host) can reach the tools only through
+# the sidecar.
+#
+#   host (agent harness) --127.0.0.1:8700--> sidecar --toolnet--> tools
+#
+# - The sidecar's port is published on 127.0.0.1 only, not on every interface.
+# - The tools service publishes no port and sits only on "toolnet", an
+#   internal network with no internet access, so nothing outside the sidecar
+#   can reach it.
+# - Both containers run as non-root users with read-only filesystems, no
+#   Linux capabilities and no privilege escalation.
+#
+# Before the first run:  python scripts/make_lab_keys.py
+# Start:  docker compose -f sidecar/docker-compose.yml up -d --build
+# Stop:   docker compose -f sidecar/docker-compose.yml down
+
+name: agent-sidecar
+
+x-hardening: &hardening
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+services:
+  sidecar:
+    <<: *hardening
+    build:
+      context: ..
+      dockerfile: sidecar/Dockerfile.sidecar
+    ports:
+      - "127.0.0.1:8700:8700"
+    environment:
+      TOOLS_URL: http://tools:8800/call
+      PUBLIC_KEY_PATH: /keys/public.pem
+      AUDIT_PATH: /audit/audit_log.jsonl
+      SIDECAR_POLICY: /config/policy.json
+    volumes:
+      - ./keys/public.pem:/keys/public.pem:ro   # public key only; the private key stays on the host
+      - ./config/policy.json:/config/policy.json:ro
+      - ./audit:/audit
+    networks: [edge, toolnet]
+    depends_on: [tools]
+
+  tools:
+    <<: *hardening
+    build:
+      context: ..
+      dockerfile: sidecar/Dockerfile.tools
+    environment:
+      CALL_LOG_PATH: /data/tool_calls.jsonl
+    volumes:
+      - ./data:/data
+    networks: [toolnet]
+
+networks:
+  edge: {}
+  toolnet:
+    internal: true
