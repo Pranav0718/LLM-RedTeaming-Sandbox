@@ -2,6 +2,8 @@
 #   httpx  - agent loops and the promptfoo provider (Ollama's OpenAI-compatible API)
 #   pyrit  - Phase 1-2 multi-turn attacks and scorers (scripts/pyrit_*.py)
 #   garak  - Phase 1-2 single-turn sweep (scripts/eval_sweep.py runs `python -m garak`)
+#   PyJWT, cryptography - Phase 5 authorization gateway (scripts/authz_gateway.py)
+#   pytest - unit tests (python -m pytest tests -q)
 #
 # Not installed with pip:
 #   promptfoo v0.120.19 (Phase 3) is a Node.js tool: npx promptfoo@0.120.19
@@ -10,3 +12,6 @@
 httpx==0.28.1
 pyrit==1.1.0
 garak==0.16.0
+PyJWT==2.11.0
+cryptography==45.0.7
+pytest==8.4.2
