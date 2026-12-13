@@ -171,6 +171,10 @@ class IdentityProvider:
     """
 
     def __init__(self, signing_key=None):
+        # P-256 is what the JWT algorithm ES256 means (RFC 7518) and is NIST-approved
+        # (SP 800-186). A larger curve would mean moving the whole gateway to ES384;
+        # Semgrep's rule is a stricter-policy preference, not a flaw. Reviewed.
+        # nosemgrep: python.cryptography.security.insufficient-ec-key-size.insufficient-ec-key-size
         self._signing_key = signing_key or ec.generate_private_key(ec.SECP256R1())
         self.public_key = self._signing_key.public_key()
 

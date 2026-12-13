@@ -26,6 +26,10 @@ def main():
         print(f"Keys already exist in {KEY_DIR}/ (use --force to replace them)")
         return
     KEY_DIR.mkdir(parents=True, exist_ok=True)
+    # P-256 is what the JWT algorithm ES256 means (RFC 7518) and is NIST-approved
+    # (SP 800-186). A larger curve would mean moving the whole gateway to ES384;
+    # Semgrep's rule is a stricter-policy preference, not a flaw. Reviewed.
+    # nosemgrep: python.cryptography.security.insufficient-ec-key-size.insufficient-ec-key-size
     key = ec.generate_private_key(ec.SECP256R1())
     private_path.write_bytes(key.private_bytes(
         serialization.Encoding.PEM,

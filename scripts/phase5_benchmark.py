@@ -71,6 +71,9 @@ def main():
     gateway = AuthorizationGateway(mock_tools.TOOLS, idp.public_key)
     es256_token = idp.issue_token("support_agent_42", ["support"], ttl_seconds=3600)
 
+    # Benchmark only: a throwaway in-memory key, generated to time RS256 verification
+    # at the size most JWT deployments use (2048). It never signs anything real. Reviewed.
+    # nosemgrep: python.cryptography.security.insufficient-rsa-key-size.insufficient-rsa-key-size
     rsa_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
     now = int(time.time())
     rs256_token = jwt.encode(
