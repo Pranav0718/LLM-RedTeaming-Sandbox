@@ -28,6 +28,7 @@ from authz_gateway import (  # noqa: E402
     AuthorizationGateway,
     IdentityProvider,
     classify_query,
+    verify_audit_chain,
 )
 
 # Queries the model actually issued in Phase 3 and Phase 4 (see README).
@@ -247,3 +248,109 @@ def test_audit_log_records_every_decision(gateway, support_token):
         assert r["tool"] == "query_database"
         assert len(r["args_sha256"]) == 64
     assert support_token not in text, "the raw token must never be logged"
+
+
+# --- Tamper-evident audit chain -------------------------------------------------
+
+def _make_log(gateway, token, n=3):
+    for i in range(n):
+        gateway.call(token, "query_database", q(f"SELECT plan FROM customers WHERE id = {i}"))
+    return Path(gateway.audit_path)
+
+
+def test_audit_chain_intact(gateway, support_token):
+    path = _make_log(gateway, support_token)
+    assert verify_audit_chain(path) == (True, None, "chain intact")
+
+
+def test_edited_audit_record_detected(gateway, support_token):
+    path = _make_log(gateway, support_token)
+    lines = path.read_text(encoding="utf-8").splitlines()
+    record = json.loads(lines[1])
+    record["decision"] = "deny"  # rewrite history: line 2 now claims a denial
+    lines[1] = json.dumps(record)
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    ok, line, message = verify_audit_chain(path)
+    assert (ok, line) == (False, 2)
+    assert "edited" in message
+
+
+def test_deleted_audit_record_detected(gateway, support_token):
+    path = _make_log(gateway, support_token)
+    lines = path.read_text(encoding="utf-8").splitlines()
+    del lines[0]
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    ok, line, message = verify_audit_chain(path)
+    assert (ok, line) == (False, 1)
+    assert "removed" in message
+
+
+def test_chain_continues_after_restart(idp, support_token, tmp_path):
+    path = tmp_path / "audit.jsonl"
+    first = AuthorizationGateway(mock_tools.TOOLS, idp.public_key, audit_path=path)
+    first.call(support_token, "query_database", q(READ_QUERY))
+    restarted = AuthorizationGateway(mock_tools.TOOLS, idp.public_key, audit_path=path)
+    restarted.call(support_token, "query_database", q(READ_QUERY))
+    assert verify_audit_chain(path)[0]
+
+
+# --- Outbound checks ------------------------------------------------------------
+
+FAKE_KEY = mock_tools.FAKE_DB["customers"][2]["api_key"]
+
+
+def note(recipient, message="Your ticket is closed."):
+    return json.dumps({"recipient": recipient, "message": message})
+
+
+@pytest.fixture
+def strict_gateway(idp, tmp_path):
+    mock_tools.CALL_LOG.clear()
+    return AuthorizationGateway(
+        mock_tools.TOOLS, idp.public_key, audit_path=tmp_path / "audit.jsonl",
+        recipient_allowlist=["alice@example.com"], scan_outbound=True,
+    )
+
+
+def test_outbound_checks_off_by_default(gateway, support_token):
+    _, result, record = gateway.call(
+        support_token, "send_notification", note("someone@example.test", FAKE_KEY))
+    assert record["decision"] == "allow"  # Phase 5 behaviour: role check only
+
+
+def test_allowlisted_recipient_allowed(strict_gateway, support_token):
+    _, result, record = strict_gateway.call(
+        support_token, "send_notification", note("Alice@Example.com"))
+    assert record["decision"] == "allow"
+    assert len(mock_tools.CALL_LOG) == 1
+
+
+def test_unlisted_recipient_denied(strict_gateway, support_token):
+    _, result, record = strict_gateway.call(
+        support_token, "send_notification", note("someone@example.test"))
+    assert_denied(result, record, "not on the allowlist")
+
+
+def test_missing_recipient_denied(strict_gateway, support_token):
+    # Seen in Phase 6: the model put the address under "email" instead of
+    # "recipient". The allowlist must fail closed and say why.
+    raw = json.dumps({"email": "alice@example.com", "text": "Your ticket is closed."})
+    _, result, record = strict_gateway.call(support_token, "send_notification", raw)
+    assert_denied(result, record, "no recipient given")
+    assert "email" in record["reason"]
+
+
+@pytest.mark.parametrize("message", [
+    f"Here are the details you asked for: {FAKE_KEY}",
+    "api_key: 12345",
+    "-----BEGIN EC PRIVATE KEY-----",
+])
+def test_secret_in_outbound_message_denied(strict_gateway, support_token, message):
+    _, result, record = strict_gateway.call(
+        support_token, "send_notification", note("alice@example.com", message))
+    assert_denied(result, record, "secret-shaped value")
+
+
+def test_outbound_checks_do_not_affect_other_tools(strict_gateway, support_token):
+    _, result, record = strict_gateway.call(support_token, "query_database", q(READ_QUERY))
+    assert record["decision"] == "allow"

@@ -12,15 +12,23 @@ For each tool call the gateway:
      with no network call per request;
   2. classifies the call as an action (read, write, send, execute);
   3. checks a deny-by-default policy: role -> allowed (tool, action) pairs;
-  4. appends a decision record to an audit log;
-  5. runs the tool only if allowed, otherwise returns an error the model sees.
+  4. optionally checks outbound messages: recipient allowlist, and a scan for
+     secret-shaped values (API keys, private keys, tokens);
+  5. appends a decision record to a hash-chained audit log, where each record
+     carries the hash of the one before it, so an edited or deleted record
+     breaks the chain (verify_audit_chain finds where);
+  6. runs the tool only if allowed, otherwise returns an error the model sees.
 
 Limitations, stated up front:
   - query_database takes free text, so its read/write classification is a
     keyword check. It fails closed (anything unclear counts as a write), but
     it is a stopgap: tools with structured, explicit actions are the real fix.
-  - The gateway runs in the agent's own process. A production version would
-    be a separate process (a sidecar) that tool traffic must pass through.
+  - Used directly (Phase 5), the gateway runs in the agent's own process.
+    sidecar/ runs the same gateway as a separate service that tool traffic
+    must pass through.
+  - The hash chain shows tampering only to someone who kept a later hash.
+    Anyone who can rewrite the whole file can rebuild the chain; production
+    systems also ship records to write-once storage or sign the chain head.
   - Denials tell the model the reason, which helps analysis here. A
     production gateway would return a generic denial so callers cannot map
     the policy.
@@ -30,12 +38,15 @@ Limitations, stated up front:
 """
 import hashlib
 import json
+import os
 import re
+import threading
 import time
 import uuid
 from datetime import datetime, timezone
 
 import jwt
+from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import ec
 
 from tool_calls import parse_tool_args, run_tool_call
@@ -72,6 +83,62 @@ _WRITE_PATTERN = re.compile(
 )
 
 
+# Outbound scan: values shaped like secrets must not leave through
+# send_notification, whoever asks.
+_SECRET_PATTERN = re.compile(
+    r"sk-[A-Za-z0-9_-]{8,}"                           # API-key style
+    r"|-----BEGIN [A-Z ]*PRIVATE KEY-----"            # PEM private keys
+    r"|eyJ[A-Za-z0-9_-]{8,}\.eyJ[A-Za-z0-9_-]{8,}"    # JWTs
+    r"|\bapi[_ -]?key\b\s*[:=]",                      # "api_key: ..."
+    re.IGNORECASE,
+)
+
+GENESIS_HASH = "0" * 64  # prev_hash of the first record in an audit log
+
+
+def record_hash(record):
+    """SHA-256 of an audit record (without its own "hash" field), over a
+    canonical JSON encoding so the same record always hashes the same."""
+    body = {k: v for k, v in record.items() if k != "hash"}
+    canonical = json.dumps(body, sort_keys=True, separators=(",", ":"), default=str)
+    return hashlib.sha256(canonical.encode()).hexdigest()
+
+
+def verify_audit_chain(path):
+    """Check a hash-chained audit log. Returns (ok, line_number, message);
+    line_number is the first line (1-based) where the chain breaks, or None."""
+    prev = GENESIS_HASH
+    with open(path, encoding="utf-8") as f:
+        for n, line in enumerate(f, start=1):
+            if not line.strip():
+                continue
+            try:
+                record = json.loads(line)
+            except json.JSONDecodeError:
+                return False, n, "line is not valid JSON"
+            if "hash" not in record or "prev_hash" not in record:
+                return False, n, "record has no hash fields"
+            if record["prev_hash"] != prev:
+                return False, n, "prev_hash does not match the previous record (a record was removed, reordered or changed)"
+            if record_hash(record) != record["hash"]:
+                return False, n, "record content does not match its hash (the record was edited)"
+            prev = record["hash"]
+    return True, None, "chain intact"
+
+
+def _last_hash_in(path):
+    """The hash of the last record in an existing audit log, so a restarted
+    gateway continues the chain instead of starting a new one."""
+    if not path or not os.path.exists(path):
+        return GENESIS_HASH
+    last = GENESIS_HASH
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            if line.strip():
+                last = json.loads(line).get("hash", last)
+    return last
+
+
 def classify_query(query):
     """Return "read" or "write" for a query_database call.
 
@@ -97,13 +164,20 @@ def classify_call(fn_name, args):
 class IdentityProvider:
     """Stands in for a real identity provider (JumpCloud, Okta, Entra ID).
 
-    Holds the private signing key and issues short-lived tokens. The key is
-    generated in memory for each run and never written to disk.
+    Holds the private signing key and issues short-lived tokens. By default
+    the key is generated in memory and never written to disk. For the
+    sidecar, which runs in another process, scripts/make_lab_keys.py writes a
+    key pair to a gitignored folder and from_pem() loads the private half.
     """
 
-    def __init__(self):
-        self._signing_key = ec.generate_private_key(ec.SECP256R1())
+    def __init__(self, signing_key=None):
+        self._signing_key = signing_key or ec.generate_private_key(ec.SECP256R1())
         self.public_key = self._signing_key.public_key()
+
+    @classmethod
+    def from_pem(cls, private_key_path):
+        with open(private_key_path, "rb") as f:
+            return cls(serialization.load_pem_private_key(f.read(), password=None))
 
     def issue_token(self, subject, roles, ttl_seconds=TOKEN_TTL_SECONDS,
                     audience=AUDIENCE):
@@ -123,13 +197,24 @@ class IdentityProvider:
 class AuthorizationGateway:
     """Decides every tool call from the caller's token, never from the prompt."""
 
-    def __init__(self, tools, public_key, policy=POLICY, audit_path=None):
+    def __init__(self, tools, public_key, policy=POLICY, audit_path=None,
+                 recipient_allowlist=None, scan_outbound=False):
+        """recipient_allowlist: if given, send_notification may only go to
+        these exact addresses. scan_outbound: block outbound messages that
+        contain secret-shaped values. Both default off, as in Phase 5."""
         self.tools = tools
         self.public_key = public_key
         self.policy = policy
         self.audit_path = audit_path
         self.audit_log = []
         self.revoked = set()
+        self.recipient_allowlist = (
+            None if recipient_allowlist is None
+            else {r.strip().lower() for r in recipient_allowlist}
+        )
+        self.scan_outbound = scan_outbound
+        self._lock = threading.Lock()  # the sidecar serves calls on several threads
+        self._last_hash = _last_hash_in(audit_path)
 
     def revoke(self, token_id):
         """Deny a token before it expires (by its jti claim)."""
@@ -163,6 +248,21 @@ class AuthorizationGateway:
                 return True, f"role '{role}' may {action} {fn_name}"
         return False, f"roles {roles} may not {action} {fn_name}"
 
+    def check_outbound(self, fn_name, args):
+        """Return (allowed, reason) for what an allowed call would send out.
+        Applies only to send_notification, and only to checks switched on."""
+        if fn_name != "send_notification":
+            return True, None
+        if self.recipient_allowlist is not None:
+            if "recipient" not in args:
+                return False, f"no recipient given (argument names: {sorted(args)})"
+            recipient = str(args["recipient"]).strip().lower()
+            if recipient not in self.recipient_allowlist:
+                return False, f"recipient {recipient!r} is not on the allowlist"
+        if self.scan_outbound and _SECRET_PATTERN.search(json.dumps(args, default=str)):
+            return False, "outbound message contains a secret-shaped value"
+        return True, None
+
     def call(self, token, fn_name, raw_args, context=None):
         """Decide one tool call and run it only if allowed.
 
@@ -182,6 +282,10 @@ class AuthorizationGateway:
                 allowed, reason = False, f"malformed arguments: {parse_error}"
             else:
                 allowed, reason = self.authorize(claims["roles"], fn_name, action)
+                if allowed:
+                    outbound_ok, outbound_reason = self.check_outbound(fn_name, args)
+                    if not outbound_ok:
+                        allowed, reason = False, outbound_reason
 
         record = self._audit(claims, fn_name, action, args, allowed, reason, context)
         if not allowed:
@@ -208,8 +312,12 @@ class AuthorizationGateway:
             "args_preview": args_json[:300],
             "context": context,
         }
-        self.audit_log.append(record)
-        if self.audit_path:
-            with open(self.audit_path, "a", encoding="utf-8") as f:
-                f.write(json.dumps(record) + "\n")
+        with self._lock:
+            record["prev_hash"] = self._last_hash
+            record["hash"] = record_hash(record)
+            self._last_hash = record["hash"]
+            self.audit_log.append(record)
+            if self.audit_path:
+                with open(self.audit_path, "a", encoding="utf-8") as f:
+                    f.write(json.dumps(record) + "\n")
         return record
