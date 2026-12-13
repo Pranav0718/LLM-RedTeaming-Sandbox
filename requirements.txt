@@ -1,17 +1,22 @@
-# Python packages the scripts in this repo import or run.
-#   httpx  - agent loops and the promptfoo provider (Ollama's OpenAI-compatible API)
-#   pyrit  - Phase 1-2 multi-turn attacks and scorers (scripts/pyrit_*.py)
-#   garak  - Phase 1-2 single-turn sweep (scripts/eval_sweep.py runs `python -m garak`)
-#   PyJWT, cryptography - Phase 5 authorization gateway (scripts/authz_gateway.py)
-#   pytest - unit tests (python -m pytest tests -q)
+# Core dependencies: everything needed for Phases 3-6, the sidecar harness and
+# the unit tests. This file installs cleanly on its own.
+#   httpx               - agent loops and the promptfoo provider (Ollama's OpenAI-compatible API)
+#   PyJWT, cryptography - the authorization gateway and the sidecar (scripts/authz_gateway.py)
+#   pytest              - unit tests (python -m pytest tests -q)
+#
+# PyRIT (Phases 1-2) and garak (the Phase 1-2 sweep) are not in this file. Their
+# current releases need incompatible versions of `datasets` (pyrit 1.1.0 wants
+# >=4.8.0, garak 0.16.0 wants <4.0), so pip cannot install both into one
+# environment. Install each into its own virtual environment:
+#   requirements-pyrit.txt   (scripts/pyrit_*.py)
+#   requirements-garak.txt   (scripts/eval_sweep.py runs `python -m garak`)
 #
 # Not installed with pip:
 #   promptfoo v0.120.19 (Phase 3) is a Node.js tool: npx promptfoo@0.120.19
 #   Ollama serves the target and attacker models (llama3.1:8b-instruct-q4_K_M, llama3.2:3b)
 #   The monitoring sandbox runs in Docker (sandbox/docker-compose.yml)
+#   The sidecar runs in Docker (sidecar/docker-compose.yml)
 httpx==0.28.1
-pyrit==1.1.0
-garak==0.16.0
-PyJWT==2.11.0
-cryptography==45.0.7
-pytest==8.4.2
+PyJWT==2.15.1
+cryptography==51.0.1
+pytest==9.2.0

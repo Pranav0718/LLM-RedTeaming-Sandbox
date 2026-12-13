@@ -1,0 +1,6 @@
+# PyRIT, for the Phase 1-2 multi-turn attacks and scorers (scripts/pyrit_*.py).
+# Install in its own virtual environment: pyrit 1.1.0 needs datasets>=4.8.0,
+# and garak 0.16.0 (requirements-garak.txt) needs datasets<4.0.
+#   python -m venv .venv-pyrit
+#   .venv-pyrit\Scripts\python -m pip install -r requirements-pyrit.txt
+pyrit==1.1.0

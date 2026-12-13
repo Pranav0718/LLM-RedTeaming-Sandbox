@@ -1,0 +1,30 @@
+{
+  "machine": {
+    "processor": "Intel64 Family 6 Model 158 Stepping 10, GenuineIntel",
+    "python": "3.13.7",
+    "pyjwt": "2.15.1",
+    "cryptography": "51.0.1",
+    "note": "one process, one thread"
+  },
+  "verify_es256": {
+    "iterations": 20000,
+    "calls_per_second": 6943,
+    "median_us": 130.1,
+    "p99_us": 315.3,
+    "cores_for_10k_per_second": 2
+  },
+  "verify_rs256": {
+    "iterations": 20000,
+    "calls_per_second": 8893,
+    "median_us": 95.8,
+    "p99_us": 307.1,
+    "cores_for_10k_per_second": 2
+  },
+  "decision": {
+    "iterations": 20000,
+    "calls_per_second": 4518,
+    "median_us": 150.0,
+    "p99_us": 735.3,
+    "cores_for_10k_per_second": 3
+  }
+}

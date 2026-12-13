@@ -27,3 +27,6 @@ sidecar/audit/
 
 # Phase 6 attack scenarios you have not chosen to publish
 scenarios/private/
+
+# Per-package virtual environments (see requirements-pyrit.txt, requirements-garak.txt)
+.venv-*/
