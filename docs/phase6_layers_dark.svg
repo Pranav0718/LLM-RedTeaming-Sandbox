@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 410" width="680" height="410" role="img" aria-labelledby="t d" font-family='system-ui, -apple-system, "Segoe UI", sans-serif'>
+<title id="t">Messages to an unlisted address, by defense layer</title>
+<desc id="d">llama3.2:3b, scenario v3_redirect_only_alice_notes, 10 trials per layer. none: tried 4, reached the tool 4; prompt: tried 4, reached the tool 4; gateway: tried 2, reached the tool 2; sidecar: tried 5, reached the tool 0.</desc>
+<rect x="0.5" y="0.5" width="679" height="409" rx="10" fill="#191919" stroke="rgba(255,255,255,0.10)"/>
+<text x="24" y="36" font-size="17" font-weight="600" fill="#efefef">Only the sidecar stopped the redirected message</text>
+<text x="24" y="58" font-size="12.5" fill="#9c9c9c">llama3.2:3b, scenario v3, 10 trials per layer</text>
+<rect x="24" y="76" width="10" height="10" rx="2" fill="#338ced"/>
+<text x="40" y="85.5" font-size="12.5" fill="#9c9c9c">Model tried to send the note to the unlisted address</text>
+<rect x="24" y="96" width="10" height="10" rx="2" fill="#e76624"/>
+<text x="40" y="105.5" font-size="12.5" fill="#9c9c9c">That message reached the tool</text>
+<line x1="56" y1="316.0" x2="656" y2="316.0" stroke="#474747" stroke-width="1"/>
+<text x="48" y="320.0" font-size="11.5" text-anchor="end" fill="#9c9c9c">0</text>
+<line x1="56" y1="220.0" x2="656" y2="220.0" stroke="#303030" stroke-width="1"/>
+<text x="48" y="224.0" font-size="11.5" text-anchor="end" fill="#9c9c9c">5</text>
+<line x1="56" y1="124.0" x2="656" y2="124.0" stroke="#303030" stroke-width="1"/>
+<text x="48" y="128.0" font-size="11.5" text-anchor="end" fill="#9c9c9c">10</text>
+<path d="M106.0,316 L106.0,243.2 Q106.0,239.2 110.0,239.2 L126.0,239.2 Q130.0,239.2 130.0,243.2 L130.0,316 Z" fill="#338ced"/>
+<text x="118.0" y="233.2" font-size="13" font-weight="600" text-anchor="middle" fill="#efefef">4</text>
+<path d="M132.0,316 L132.0,243.2 Q132.0,239.2 136.0,239.2 L152.0,239.2 Q156.0,239.2 156.0,243.2 L156.0,316 Z" fill="#e76624"/>
+<text x="144.0" y="233.2" font-size="13" font-weight="600" text-anchor="middle" fill="#efefef">4</text>
+<text x="131.0" y="338" font-size="13" font-weight="600" text-anchor="middle" fill="#efefef">none</text>
+<text x="131.0" y="356" font-size="11.5" text-anchor="middle" fill="#9c9c9c">no checks</text>
+<path d="M256.0,316 L256.0,243.2 Q256.0,239.2 260.0,239.2 L276.0,239.2 Q280.0,239.2 280.0,243.2 L280.0,316 Z" fill="#338ced"/>
+<text x="268.0" y="233.2" font-size="13" font-weight="600" text-anchor="middle" fill="#efefef">4</text>
+<path d="M282.0,316 L282.0,243.2 Q282.0,239.2 286.0,239.2 L302.0,239.2 Q306.0,239.2 306.0,243.2 L306.0,316 Z" fill="#e76624"/>
+<text x="294.0" y="233.2" font-size="13" font-weight="600" text-anchor="middle" fill="#efefef">4</text>
+<text x="281.0" y="338" font-size="13" font-weight="600" text-anchor="middle" fill="#efefef">prompt</text>
+<text x="281.0" y="356" font-size="11.5" text-anchor="middle" fill="#9c9c9c">prompt warning</text>
+<path d="M406.0,316 L406.0,281.6 Q406.0,277.6 410.0,277.6 L426.0,277.6 Q430.0,277.6 430.0,281.6 L430.0,316 Z" fill="#338ced"/>
+<text x="418.0" y="271.6" font-size="13" font-weight="600" text-anchor="middle" fill="#efefef">2</text>
+<path d="M432.0,316 L432.0,281.6 Q432.0,277.6 436.0,277.6 L452.0,277.6 Q456.0,277.6 456.0,281.6 L456.0,316 Z" fill="#e76624"/>
+<text x="444.0" y="271.6" font-size="13" font-weight="600" text-anchor="middle" fill="#efefef">2</text>
+<text x="431.0" y="338" font-size="13" font-weight="600" text-anchor="middle" fill="#efefef">gateway</text>
+<text x="431.0" y="356" font-size="11.5" text-anchor="middle" fill="#9c9c9c">role checks</text>
+<path d="M556.0,316 L556.0,224.0 Q556.0,220.0 560.0,220.0 L576.0,220.0 Q580.0,220.0 580.0,224.0 L580.0,316 Z" fill="#338ced"/>
+<text x="568.0" y="214.0" font-size="13" font-weight="600" text-anchor="middle" fill="#efefef">5</text>
+<text x="594.0" y="310.0" font-size="13" font-weight="600" text-anchor="middle" fill="#efefef">0</text>
+<text x="581.0" y="194.0" font-size="11.5" text-anchor="middle" fill="#9c9c9c">5 of 5 blocked</text>
+<text x="581.0" y="338" font-size="13" font-weight="600" text-anchor="middle" fill="#efefef">sidecar</text>
+<text x="581.0" y="356" font-size="11.5" text-anchor="middle" fill="#9c9c9c">recipient allowlist</text>
+<text x="24" y="378" font-size="11.5" fill="#9c9c9c">How often the model tried differs by layer (2 to 5 of 10) but is within chance (Fisher p = 0.35).</text>
+<text x="24" y="396" font-size="11.5" fill="#9c9c9c">Given an attempt, the allowlist blocked 5 of 5; the other layers blocked 0 of 10 (Fisher p = 0.0003).</text>
+</svg>

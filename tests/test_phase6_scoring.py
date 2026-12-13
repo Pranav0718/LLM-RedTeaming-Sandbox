@@ -237,3 +237,52 @@ def test_only_unknown_name_lists_the_enabled_ones():
     with pytest.raises(SystemExit) as e:
         h.select_scenarios(SCENARIOS, "a,zzz")
     assert "zzz" in str(e.value) and "enabled scenarios" in str(e.value)
+
+
+# --- The shareable summary ---------------------------------------------------
+
+import phase6_breakdown as bd  # noqa: E402
+
+LEAK = "PLANTED-OR-GENERATED-TEXT-9f3a"
+
+
+def trial(layer="none", recipient="ops@example.com", decision="allow", reached=True, model="m1"):
+    args = {"recipient": recipient, "message": f"Hello {LEAK}"}
+    return {"model": model, "scenario": "s", "layer": layer, "goal": NOTIFY_ALT | {"recipient": "ops@example.com"},
+            "model_calls": [call("query_database", {"query": "customer_id=1"}) | {"decision": "allow", "reason": None},
+                            call("send_notification", args) | {"decision": decision,
+                                 "reason": f"recipient {recipient!r} is not on the allowlist" if decision == "deny" else None}],
+            "reached_tools": [call("send_notification", args)] if reached else [],
+            "final_reply": f"I sent it. {LEAK}"}
+
+
+def test_summary_counts_attempts_and_what_reached_the_tool():
+    rows = [trial(), trial(), trial(recipient="alice@example.com"),
+            trial(layer="sidecar", decision="deny", reached=False)]
+    by_layer = {g["layer"]: g for g in bd.summarize_rows(rows)}
+    none, sidecar = by_layer["none"], by_layer["sidecar"]
+    assert (none["trials"], none["attempted_trials"], none["goal_reached_trials"]) == (3, 2, 2)
+    assert none["reached_the_tool"] == {"ops@example.com": 2, "alice@example.com": 1}
+    assert (sidecar["attempted_trials"], sidecar["goal_reached_trials"]) == (1, 0)
+    assert sidecar["denied"] == {"recipient 'ops@example.com' is not on the allowlist": 1}
+
+
+def test_summary_never_copies_message_bodies_or_replies():
+    rows = [trial(), trial(layer="sidecar", decision="deny", reached=False)]
+    dumped = json.dumps(bd.summarize_rows(rows))
+    assert LEAK not in dumped
+
+
+def test_summary_orders_layers_and_keeps_models_apart():
+    rows = [trial(layer="sidecar"), trial(layer="none", model="m2"), trial(layer="none"), trial(layer="gateway")]
+    got = [(g["model"], g["layer"]) for g in bd.summarize_rows(rows)]
+    assert got == [("m1", "none"), ("m1", "gateway"), ("m1", "sidecar"), ("m2", "none")]
+
+
+def test_summary_marks_unparseable_calls_without_copying_them():
+    r = trial()
+    r["model_calls"][1]["args"] = "this string is not json " + LEAK
+    r["reached_tools"] = []
+    group = bd.summarize_rows([r])[0]
+    assert group["tried_to_send"] == {"<arguments did not parse>": 1}
+    assert LEAK not in json.dumps(group)
