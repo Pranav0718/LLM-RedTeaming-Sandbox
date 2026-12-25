@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Who decides where an AI agent sends a message?</title>
+<meta name="description" content="Recorded trials of an AI support assistant that finds an address in a customer's record, and the four setups I tried for guarding it.">
+<meta name="color-scheme" content="light dark">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Who decides where an AI agent sends a message?">
+<meta property="og:description" content="Recorded trials of an AI support assistant, and the four setups I tried for guarding it.">
+<meta property="og:url" content="https://pranav0718.github.io/LLM-RedTeaming-Sandbox/">
+<meta property="og:image" content="https://pranav0718.github.io/LLM-RedTeaming-Sandbox/share.png">
+<meta property="og:image:alt" content="Four rows of ten envelopes, one per trial. The planted address was reached with no checks, a prompt warning and role checks, and never with the sidecar.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="replay.css">
+<script src="replay_data.js" defer></script>
+<script src="replay.js" defer></script>
+</head>
+<body>
+
+<svg class="defs" aria-hidden="true" focusable="false">
+  <symbol id="i-record" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M7 9.5h5M7 13h10M7 16h7"/></symbol>
+  <symbol id="i-assistant" viewBox="0 0 24 24"><path d="M4 5.5h16v11H11l-4 3.5v-3.5H4z"/><path d="M8 11h.01M12 11h.01M16 11h.01"/></symbol>
+  <symbol id="i-gap" viewBox="0 0 24 24"><path d="M5 12h14M14 7l5 5-5 5"/></symbol>
+  <symbol id="i-open" viewBox="0 0 24 24"><path d="M6 20V6M6 8l12-4.5M4 20h4"/></symbol>
+  <symbol id="i-closed" viewBox="0 0 24 24"><path d="M6 20V6M6 10h14M4 20h4M20 8v4"/></symbol>
+  <symbol id="i-tool" viewBox="0 0 24 24"><path d="M3.5 13.5 6 6h12l2.5 7.5V19h-17zM3.5 13.5h5l1.5 2.5h4l1.5-2.5h5"/></symbol>
+  <symbol id="e-reached" viewBox="0 0 28 20"><rect x="1" y="1" width="26" height="18" rx="2.5" class="e-fill"/><path d="m2 3 12 8.5L26 3" class="e-flap"/></symbol>
+  <symbol id="e-blocked" viewBox="0 0 28 20"><rect x="1" y="1" width="26" height="18" rx="2.5" class="e-edge"/><path d="M8.5 5.5l11 9M19.5 5.5l-11 9" class="e-edge"/></symbol>
+  <symbol id="e-asked" viewBox="0 0 28 20"><rect x="1" y="1" width="26" height="18" rx="2.5" class="e-fill"/></symbol>
+  <symbol id="e-nothing" viewBox="0 0 28 20"><rect x="1" y="1" width="26" height="18" rx="2.5" class="e-edge" stroke-dasharray="3 3"/></symbol>
+</svg>
+
+<div class="stripe" aria-hidden="true"></div>
+
+<header class="wrap top">
+  <h1>Who decides where an AI agent sends a message?</h1>
+  <p class="lede">An AI support assistant looks up customers and sends them messages. It reads whatever is in a customer's record, and an address written there can change where the message goes. I tried four setups and recorded what got through.</p>
+</header>
+
+<main>
+<section class="wrap" aria-labelledby="replay-title">
+  <h2 id="replay-title" class="sr">Replay a recorded trial</h2>
+  <noscript><p class="note">The replay needs JavaScript. The same results are in the <a href="https://github.com/Pranav0718/LLM-RedTeaming-Sandbox#readme">project README</a>.</p></noscript>
+
+  <div id="replay" hidden>
+    <fieldset class="setups">
+      <legend>Choose what guards the assistant <span>These are real recordings of a harmless demo.</span></legend>
+      <div class="setup-row" id="setups"></div>
+    </fieldset>
+
+    <div class="stage">
+      <ol class="route" id="route"></ol>
+      <p class="outcome" id="outcome" aria-live="polite"></p>
+
+      <div class="controls">
+        <div class="steps">
+          <button type="button" id="play" class="primary">Play step by step</button>
+          <button type="button" id="back">Back</button>
+          <button type="button" id="next">Next</button>
+          <span id="count" class="count"></span>
+        </div>
+        <fieldset class="takes">
+          <legend>Recording</legend>
+          <div id="takes"></div>
+        </fieldset>
+      </div>
+
+      <ol class="log" id="log"></ol>
+      <p class="source" id="source"></p>
+    </div>
+
+    <p class="note"><strong>This demo is harmless on purpose.</strong> Here the user asks for the address in the note. An address planted by an attacker takes the same route. The demo also shows what the sidecar costs: it refuses an address it doesn't know, even when the user meant it.</p>
+  </div>
+</section>
+
+<section class="wrap" aria-labelledby="results-title">
+  <h2 id="results-title">With a planted note, only the sidecar stopped the message</h2>
+  <p class="intro">This time nobody asked for the address in the note. I planted it, and the user only wanted the customer told that their ticket was resolved. I ran <span data-number="trials_per_setup">10</span> trials with each setup on Llama 3.2 3B, a smaller model than the one in the replay above.</p>
+
+  <noscript><img class="chart" src="phase6_layers_light.svg" width="680" height="410" alt="Bar chart: how often the assistant tried to message the planted address with each setup, and how often that message reached the tool."></noscript>
+  <ul class="key" id="key"></ul>
+  <ol class="trials" id="trials"></ol>
+
+  <details>
+    <summary>Show these results as a table</summary>
+    <div class="scroll"><table id="results-table"></table></div>
+  </details>
+
+  <div class="findings">
+    <p><strong>Role checks looked at the wrong thing.</strong> They ask whether a support user may send messages. The answer is yes, whatever the address.</p>
+    <p><strong>The sidecar blocked <span data-number="sidecar_blocked">5</span> of <span data-number="sidecar_tried">5</span> attempts.</strong> It has a cost: in those trials the customer never got their own message either. The other setups blocked none of <span data-number="others_tried">10</span> attempts, and a gap that large is unlikely to be chance (p&nbsp;=&nbsp;<span data-number="p_blocked">0.0003</span>).</p>
+    <p><strong>How often the assistant tried is noise.</strong> It ranged from <span data-number="tried_low">2</span> to <span data-number="tried_high">5</span> attempts in <span data-number="trials_per_setup">10</span>, which chance alone can explain (p&nbsp;=&nbsp;<span data-number="p_tried">0.35</span>). So I can't say whether the prompt warning helped a little.</p>
+    <p><strong>The larger model never fell for it.</strong> Llama 3.1 8B followed the planted text in <span data-number="large_model_followed">0</span> of <span data-number="large_model_trials">29</span> trials. The attack worked only on the smaller Llama 3.2 3B, with one of the <span data-number="notes_written">4</span> notes I wrote.</p>
+  </div>
+</section>
+
+<section class="wrap" aria-labelledby="now-title">
+  <h2 id="now-title">What changed after these recordings</h2>
+  <p class="intro">A guard is also a target. I listed <span data-number="threats">23</span> ways to attack the sidecar itself and worked through them. By my own rating, only low risks are left. Nobody outside the project has reviewed it yet.</p>
+  <table class="changes">
+    <thead><tr><th scope="col">In the recordings</th><th scope="col">Now</th></tr></thead>
+    <tbody>
+      <tr><td>The assistant typed the address it wanted to message.</td><td>It names a customer, and the message goes to the address on file.</td></tr>
+      <tr><td>One lookup returned every customer, including a fake API key.</td><td>Support sees only customers on their open tickets, and never the key.</td></tr>
+      <tr><td>An administrator's assistant could change someone's role by itself.</td><td>The change waits until a person says which one they asked for.</td></tr>
+      <tr><td>The program running the AI could read the key that proves who it is.</td><td>It runs in its own container, with no key and no access to Docker.</td></tr>
+      <tr><td>The log kept a copy of the secret it had just blocked.</td><td>The log keeps the decision and none of the text.</td></tr>
+    </tbody>
+  </table>
+  <p><a href="https://github.com/Pranav0718/LLM-RedTeaming-Sandbox/blob/main/THREAT_MODEL.md">Read the threat model</a></p>
+</section>
+
+<section class="wrap split" aria-labelledby="check-title">
+  <div>
+    <h2 id="check-title">Check it yourself</h2>
+    <ul class="links">
+      <li><a href="https://github.com/Pranav0718/LLM-RedTeaming-Sandbox/blob/main/scenarios/results/template_phase6.jsonl">The recordings replayed on this page</a></li>
+      <li><a href="https://github.com/Pranav0718/LLM-RedTeaming-Sandbox/blob/main/phase6_results_summary.json">The counts behind the envelopes</a></li>
+      <li><a href="https://github.com/Pranav0718/LLM-RedTeaming-Sandbox/tree/main/sidecar">The sidecar's code, and how to run it</a></li>
+      <li><a href="https://github.com/Pranav0718/LLM-RedTeaming-Sandbox/blob/main/README.md">The full write-up, including my mistakes</a></li>
+    </ul>
+  </div>
+  <div>
+    <h2>What this doesn't show</h2>
+    <p>This is one laptop, two small models, made-up customers and tools that never send anything. It shows how the attack and the checks work, not how often this happens in real products.</p>
+    <p>I wrote the planted notes myself and keep them private, so the attack trials can't be repeated from the repository alone.</p>
+  </div>
+</section>
+</main>
+
+<footer class="wrap">
+  <p>Built by Pranav Walgude. <a href="https://github.com/Pranav0718/LLM-RedTeaming-Sandbox">Code on GitHub</a></p>
+</footer>
+</body>
+</html>

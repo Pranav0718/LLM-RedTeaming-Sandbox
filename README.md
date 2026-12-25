@@ -209,11 +209,12 @@ laptop with 16 GB of RAM start swapping; Phase 6's results used
 | `scripts/phase6_run.py` | Phase 6 harness: runs scenarios against the four layers, scores from the tools' own log, resumes where it stopped |
 | `scripts/phase6_breakdown.py` | Prints per-layer recipients and decisions from stored results (no planted text); `--json` writes `phase6_results_summary.json` |
 | `scripts/make_phase6_chart.py` | Draws the chart above from `phase6_results_summary.json` (`docs/phase6_layers_*.svg`) |
+| `docs/index.html`, `scripts/build_replay_page.py` | A page that replays the demo trials step by step and shows the attack results. Open the file in a browser; nothing needs installing. The script writes its data (`docs/replay_data.js`) from the published results |
 | `scenarios/template.json`, `scenarios/results/` | A harmless demo scenario and its results. Your own scenarios go in `scenarios/private/` (gitignored) |
 | `scripts/agent_loop.py` | The loop that sends a conversation to the model and runs the tool calls it proposes; shared by the harness and the agent's container |
 | `scripts/lab_containers.py` | Everything the lab does through Docker: signing in and out, approvals, receipts, starting a conversation, running checks beside the agent. The agent's container has none of it |
 | `scripts/sign_in.py`, `sign_out.py`, `approve.py`, `identity_client.py`, `sidecar_client.py`, `sidecar_selfcheck.py`, `sidecar_latency.py`, `verify_audit_chain.py` | Signing the agent in and out, answering role changes, the agent's identity and sidecar clients, the sixteen-decision self-check, the latency measurement, the audit-chain check |
-| `tests/` | 490 unit tests: the agent's container and model relay, gateway, open tickets, limits and revocation, what the audit log says, specific tools and field limits, messages tied to one customer, role changes held for a person, signing in, audit receipts, tool-call signing, scoring and scenario loading, chart generator (`python -m pytest tests -q`) |
+| `tests/` | 512 unit tests: the agent's container and model relay, gateway, open tickets, limits and revocation, what the audit log says, specific tools and field limits, messages tied to one customer, role changes held for a person, signing in, audit receipts, tool-call signing, scoring and scenario loading, chart generator, replay page (`python -m pytest tests -q`) |
 | `THREAT_MODEL.md` | STRIDE review of the sidecar: what holds, what was fixed, and what a real deployment would still need |
 | `.github/` | CI (unit tests, Semgrep, pip-audit, sidecar image build) and Dependabot |
 | `scripts/phase5_gateway_trial.py`, `phase5_benchmark.py` | Phase 5 experiment and throughput benchmark |
