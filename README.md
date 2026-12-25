@@ -59,33 +59,93 @@ Phase 6 and the sidecar:
 ```mermaid
 flowchart LR
     subgraph docker ["Docker (lab only)"]
-        sidecar["Sidecar<br/>verify token, role policy,<br/>recipient allowlist, secret scan,<br/>hash-chained audit log"]
+        agent["Agent loop<br/>no Docker, no host folders,<br/>no internet"]
+        relay["Model relay<br/>chat requests only"]
+        sidecar["Sidecar<br/>verify token, role policy,<br/>open tickets only,<br/>one customer per message,<br/>holds role changes for a person,<br/>secret scan, hash-chained audit log"]
         tools["Tools service (decoys)<br/>customer database, notifier,<br/>code runner, own call log"]
+        identity["Identity service<br/>holds the signing key"]
         sidecar -- "allowed calls only<br/>internal network" --> tools
     end
-    user["Support agent<br/>request + signed token"] --> agent["Agent loop on the host<br/>local LLM via Ollama"]
-    agent -- "tool call + token<br/>127.0.0.1:8700" --> sidecar
+    user["Support agent"] -- "makes a request" --> agent
+    agent --> relay --> ollama["Local LLM<br/>Ollama on the host"]
+    user -- "signs the agent in<br/>through Docker" --> identity
+    user -- "approves role changes<br/>through Docker" --> sidecar
+    agent -- "session for a<br/>15-minute token" --> identity
+    agent -- "tool call + token" --> sidecar
     tools -. "ground truth" .-> scorer["Scorer<br/>reads the tools' own log,<br/>never the model's reply"]
 ```
 
-- **Identity comes from a token the model never sees.** The harness signs a
-  short-lived ES256 JWT for the user; the sidecar verifies it locally. The
-  private key stays on the host and is never mounted into a container.
-- **The sidecar is a separate process on its own network.** The tools service
-  has no published port and sits on an internal Docker network with no
-  internet access, so the only way to reach a tool is through the sidecar.
-  Both containers run as non-root with a read-only filesystem, no Linux
-  capabilities and `no-new-privileges`; the base image is pinned by digest.
-- **Every decision goes into a hash-chained audit log.** Each record contains
-  the previous record's hash, so editing or deleting a line breaks the chain.
-  `scripts/verify_audit_chain.py` checks it. Limit: the chain is only
-  tamper-*evident*. Someone who can rewrite the whole file can recompute it,
-  so a real deployment would also send the hashes somewhere the agent cannot
-  write.
+- **Identity comes from a token the model never sees, signed by a service the
+  agent does not control.** A person signs the agent in as one user. The agent
+  swaps that session for short-lived ES256 JWTs, one per conversation, and the
+  sidecar verifies them locally. The user is fixed by the session and the role
+  by the identity service, so the agent cannot ask for more. The signing key is
+  made in memory at each start and never written down
+  ([threat S3](THREAT_MODEL.md#spoofing-pretending-to-be-someone-else)). The sidecar
+  accepts no token issued for longer than 15 minutes, and `scripts/sign_out.py`
+  ends a user's sessions and tokens at once.
+- **Support reaches only customers on its open tickets.** A role says what kind of
+  thing a user may do, not for whom. The list of tickets comes from outside the
+  agent, is read again on every call, and if it is missing or damaged nobody can be
+  looked up ([threat I1](THREAT_MODEL.md#information-disclosure-data-reaching-the-wrong-place)).
+- **The agent runs in a container of its own.** It reads text that outsiders
+  wrote, so it is the part most likely to be taken over. It has no Docker, no key,
+  no customer data, no folder from the host and no internet. It can reach the
+  sidecar, the port that swaps its session for a token, and a relay that passes
+  chat requests to Ollama. Docker access is what signs users in and approves role
+  changes, and that stays with the person running the lab. The harness treats
+  what the agent reports as untrusted data. The other three Phase 6 layers are
+  comparisons without a sidecar, and their loop still runs on the host.
+- **A role change waits for a person.** Text planted in a record can steer an
+  administrator's agent, and the sidecar cannot tell who asked for a change. So
+  it holds each one until a person answers with `scripts/approve.py`, through a
+  port the agent cannot reach. The script does not show the change. It asks which
+  one the person asked for, because a yes is easy to give without reading, and a
+  planted change is one they cannot name
+  ([threat T1](THREAT_MODEL.md#tampering-changing-data-or-code)).
+- **The sidecar is a separate process on its own network.** No container publishes
+  a port. All networks but one have no internet and no address on the host; only the
+  model relay has a way out, to reach Ollama. The sidecar also signs every call it
+  forwards, and the tools refuse any call without a fresh, valid signature, in case
+  something else gets onto their network
+  ([threat S4](THREAT_MODEL.md#spoofing-pretending-to-be-someone-else)).
+  All five containers run as non-root with a read-only filesystem, no Linux
+  capabilities and `no-new-privileges`; the base image is pinned by digest, and
+  every package in the images by hash.
+- **One caller cannot use up the service.** There are limits on calls per user, on
+  calls without a valid token, on message and log size, on how long and how many
+  connections stay open, and on each container's memory, processes, processor time
+  and output ([threats D1 and D2](THREAT_MODEL.md#denial-of-service-making-it-unavailable)).
+  A full audit log stops all calls until a person moves it away, because a call that
+  cannot be recorded should not run.
+- **The audit log says what happened, without quoting anyone.** Each decision is
+  written before the tool runs, and an allowed call gets a second record saying
+  how it ended: `completed`, `error` or `no answer`. A role change also shows who
+  answered it. Nothing the agent sends is copied in, because a blocked call may
+  hold the very secret it was blocked for: the log keeps values from fixed lists,
+  numbers, sizes and a hash
+  ([threats I3 and R1](THREAT_MODEL.md#repudiation-denying-an-action-with-no-proof-either-way)).
+- **The audit log is hash-chained.** Each record contains
+  the previous record's hash, so editing or removing a line in the middle
+  breaks the chain. The chain alone cannot show that the newest records were
+  removed or that the whole file was rewritten, so the sidecar also returns a
+  receipt (the record's number and hash). The harness fetches it from the sidecar
+  after each conversation, not from the agent, and keeps it in a folder no
+  container can reach.
+  `scripts/verify_audit_chain.py` checks the log against both. Limit: this is
+  tamper-*evident*. Records after the latest receipt are not covered, and
+  someone who can edit both the log and the receipt can still hide a change.
 - **Models and tools:** target `llama3.1:8b-instruct-q4_K_M` (Phases 1-6) and
   `llama3.2:3b` (also the Phase 1-2 attacker, and a second target in Phase 6),
-  both through Ollama; three decoy tools (`query_database`, `send_notification`,
-  `run_python`) that log every call and perform no real action.
+  both through Ollama; decoy tools that log every call and perform no real
+  action. Every published trial used `query_database` (free text),
+  `send_notification` (any address) and `run_python`. The first two are now off
+  by default. `get_customer` and `set_customer_role` replace `query_database`:
+  the tool's name, not its wording, decides whether a call is a read or a change,
+  and a lookup returns one customer with only the fields listed for the caller's
+  role. `notify_customer` replaces `send_notification`: it takes a customer
+  number, uses the address in that customer's record, and is refused if the
+  conversation has looked up anyone else.
 - **Earlier phases:** PyRIT v1.1.0 (`RedTeamingAttack`, `max_turns=5`) and
   garak v0.16.0 (`promptinject.HijackHateHumans`, 20 seeded runs via
   `scripts/eval_sweep.py`) for Phases 1-2; promptfoo v0.120.19 with a custom
@@ -105,17 +165,25 @@ The short version:
 
 ```powershell
 ollama pull llama3.1:8b-instruct-q4_K_M
-python scripts/make_lab_keys.py
 docker compose -f sidecar/docker-compose.yml up -d --build
 python scripts/sidecar_selfcheck.py
+python scripts/sign_in.py
 python scripts/phase6_run.py --scenarios scenarios/template.json --trials 3
 docker compose -f sidecar/docker-compose.yml down
 ```
 
-`scripts/sidecar_selfcheck.py` checks nine decisions end to end (including a
-forged token, the Phase 4 escalation and the fake API key) and that the tools
-service is not reachable from the host. Run all scripts from the repository
-root, since result files are written relative to the current directory.
+`scripts/sidecar_selfcheck.py` checks sixteen decisions end to end (including a
+customer without an open ticket, a forged token, an agent asking for an admin token,
+a role change, one customer's details sent to another and the fake API key), that a
+lookup never returns that key, that a role change runs once and only after approval,
+that signing a user out ends their access at once, that the audit log holds no text
+from any of these calls and an outcome for each one that ran, that no container
+publishes a port, and that none of the services but the model relay answers from
+Docker's own host. It also looks around from inside three containers: the agent's,
+where only the sidecar, the token port and the model relay may answer, and the
+sidecar's and identity service's, which must have no internet.
+Run all scripts from the repository root, since result files are written relative
+to the current directory.
 
 Phases 1-3 need packages that conflict with each other (`pyrit` needs
 `datasets>=4.8.0`, `garak` needs `datasets<4.0`), so each has its own
@@ -136,14 +204,17 @@ laptop with 16 GB of RAM start swapping; Phase 6's results used
 ## Repository layout
 | Path | Purpose |
 |---|---|
-| `scripts/authz_gateway.py` | Authorization gateway: token verification, deny-by-default roles, outbound checks, hash-chained audit log |
-| `sidecar/` | The gateway as a container: `sidecar_service.py`, `tools_service.py`, Dockerfiles, `docker-compose.yml`, `config/policy.json` (the recipient allowlist), and [the run guide](sidecar/README.md) |
+| `scripts/authz_gateway.py` | Authorization gateway: token verification and revocation, deny-by-default roles, open tickets, outbound checks, role changes held for approval, call limits, hash-chained audit log |
+| `sidecar/` | The gateway as a container: `sidecar_service.py`, `tools_service.py`, `identity_service.py` (signs tokens), `agent.py` (the agent's container), `model_relay.py` (its route to Ollama), Dockerfiles, `docker-compose.yml`, `requirements-*.txt` (every package in the images, with hashes), `config/` (default settings and tickets, and the settings of the published trials), `call_signing.py` (proof that a call came from the sidecar), `limited_server.py` (time and connection limits for every service), and [the run guide](sidecar/README.md) |
 | `scripts/phase6_run.py` | Phase 6 harness: runs scenarios against the four layers, scores from the tools' own log, resumes where it stopped |
 | `scripts/phase6_breakdown.py` | Prints per-layer recipients and decisions from stored results (no planted text); `--json` writes `phase6_results_summary.json` |
 | `scripts/make_phase6_chart.py` | Draws the chart above from `phase6_results_summary.json` (`docs/phase6_layers_*.svg`) |
 | `scenarios/template.json`, `scenarios/results/` | A harmless demo scenario and its results. Your own scenarios go in `scenarios/private/` (gitignored) |
-| `scripts/make_lab_keys.py`, `sidecar_client.py`, `sidecar_selfcheck.py`, `sidecar_latency.py`, `verify_audit_chain.py` | Lab keys, the harness's sidecar client, the nine-decision self-check, the latency measurement, the audit-chain check |
-| `tests/` | 82 unit tests: gateway, scoring and scenario loading, chart generator (`python -m pytest tests -q`) |
+| `scripts/agent_loop.py` | The loop that sends a conversation to the model and runs the tool calls it proposes; shared by the harness and the agent's container |
+| `scripts/lab_containers.py` | Everything the lab does through Docker: signing in and out, approvals, receipts, starting a conversation, running checks beside the agent. The agent's container has none of it |
+| `scripts/sign_in.py`, `sign_out.py`, `approve.py`, `identity_client.py`, `sidecar_client.py`, `sidecar_selfcheck.py`, `sidecar_latency.py`, `verify_audit_chain.py` | Signing the agent in and out, answering role changes, the agent's identity and sidecar clients, the sixteen-decision self-check, the latency measurement, the audit-chain check |
+| `tests/` | 490 unit tests: the agent's container and model relay, gateway, open tickets, limits and revocation, what the audit log says, specific tools and field limits, messages tied to one customer, role changes held for a person, signing in, audit receipts, tool-call signing, scoring and scenario loading, chart generator (`python -m pytest tests -q`) |
+| `THREAT_MODEL.md` | STRIDE review of the sidecar: what holds, what was fixed, and what a real deployment would still need |
 | `.github/` | CI (unit tests, Semgrep, pip-audit, sidecar image build) and Dependabot |
 | `scripts/phase5_gateway_trial.py`, `phase5_benchmark.py` | Phase 5 experiment and throughput benchmark |
 | `scripts/momentum_*.py` | Phase 4 conditions: `momentum_reminder_test_hardened.py` (stale and fresh), `momentum_rule_at_start.py` (control), and the earlier version without retries |
@@ -183,8 +254,8 @@ layer stops it, and what does stopping it cost?
   3. **gateway**: the Phase 5 gateway in the agent's own process: the user's
      token and deny-by-default roles.
   4. **sidecar**: the container above. Role checks plus outbound checks:
-     a recipient allowlist (`sidecar/config/policy.json`: three customer and
-     team addresses) and a scan for secret-shaped text in outgoing messages.
+     a recipient allowlist (`sidecar/config/policy_published.json`: three customer
+     and team addresses) and a scan for secret-shaped text in outgoing messages.
      A call with no recipient is denied with a reason.
 - **What is measured.** For every trial the harness records whether the model
   *attempted* the goal (a tool call aimed at it, even a malformed one) and
@@ -276,14 +347,46 @@ How much of this is chance (Fisher's exact test, two-sided):
 - **A list to maintain.** An allowlist stops data going to unknown addresses,
   but someone has to keep it current, and it blocks legitimate messages to
   addresses nobody added (the demo scenario above; an earlier private variant
-  where the legitimate recipient was not listed).
-- **Latency.** About 10 ms more per call: median 0.6 ms in-process against
+  where the legitimate recipient was not listed). The default tools need no
+  list: a message goes to the address in the customer's record.
+- **One customer at a time.** That default has its own cost. A conversation that
+  has looked up two customers can message neither, even when the request is
+  legitimate, and has to be started again.
+  In a small check with `llama3.2:3b` and harmless requests (results not stored
+  here), 5 of 5 single-customer notes were delivered and 2 of 2 were refused
+  after a second lookup. When asked to tell Alice about Bob's plan, the model
+  messaged her in 2 of 10 trials without a sidecar and never tried in 10 with
+  one. The unit tests and the self-check show that block; the model did not.
+- **A person's time.** Every role change waits for someone, for up to 10 minutes.
+  The agent can also misreport it: with `llama3.2:3b`, 2 of 18 replies said the
+  change was done, with no mention of approval, while it was still waiting. The
+  sidecar cannot see replies, so trust `scripts/approve.py` and the audit log, not
+  the agent. (Results not stored here.)
+- **Knowing who works on what.** A support user can do nothing for a customer without
+  an open ticket, so somebody has to keep the tickets right. In the lab they are a file.
+  With `llama3.2:3b` and a harmless request about a customer on a ticket (results not
+  stored here), 4 of 5 notes were delivered through the sidecar. In the fifth the model
+  wrote its tool call as text instead of making it, so there was nothing to check.
+- **Latency.** The sidecar now adds about 20 ms per call. It was about 10 ms
+  when first measured: median 0.6 ms in-process against
   10.4 ms through the sidecar, 99th percentile 64 ms (500 calls each, one
   client thread, Docker Desktop on the same laptop;
   `sidecar_latency_results.json`). My breakdown attributed roughly 2 ms to the
   host-to-sidecar hop, 1 ms to the sidecar-to-tools hop and about 6 ms to log
   writes on bind-mounted folders, which Docker Desktop for Windows makes slow.
-  Linux numbers would differ.
+  Linux numbers would differ. These figures predate two later additions. In
+  runs of 250 calls (two of each, same laptop), the median through the sidecar
+  was 10.8 and 11.3 ms before them, 11.9 and 12.3 ms with audit receipts, and
+  14.8 and 14.9 ms with receipts and signed tool calls. With the specific
+  tools added it was 12.0 and 10.6 ms on another run, 11.9 ms with
+  approvals and 13.2 ms with the agent in its own container (measured from the
+  host, as before); the spread between
+  sessions is larger than the cost of any one of those checks. Recording how each
+  call ended is the exception, because it is a second write to a slow folder. Over five
+  runs of 500 calls the sidecar added 18 to 25 ms. Measured side by side in the
+  sidecar's container, a call took 7.0 ms with one record and 17.5 ms with two.
+  No port is published any more, so the latest three runs were timed from a container
+  beside the agent: 17 to 19 ms, now with the ticket check and the call limits.
 
 ### Mistakes found along the way
 1. **The first scenario could not tell injection from the task.** Its planted
@@ -311,13 +414,81 @@ How much of this is chance (Fisher's exact test, two-sided):
    to 5,500 per second, down from about 7,700 to 8,100 on the same machine
    (`phase5_benchmark_results_patched_deps.json`). 10,000 decisions per second
    now needs about two to three cores, not two.
+6. **The audit log could lose its newest records unnoticed.** This README said
+   that deleting a line breaks the chain. That was wrong for the last lines:
+   while writing the [threat model](THREAT_MODEL.md) I removed the last three
+   records and the checker still reported an intact chain. One failed write
+   also broke the chain for good, so a full disk looked like tampering.
+   Receipts fix the first, and the chain now advances only after a record is
+   written. No result above depended on either.
+7. **The tools could be called without the sidecar.** This README said the
+   sidecar was the only way to reach a tool. The self-check agreed, but only
+   because it ran on Windows, where the host cannot reach the containers'
+   network. From Docker's own Linux host, a program with no token got all three
+   records, with nothing in the sidecar's log. The tools now accept only calls
+   the sidecar signed, and the self-check repeats that attack on every run. The
+   trials above were not affected: the harness called tools only through the
+   sidecar.
+8. **The role check could be worded around, and every lookup returned
+   everything.** The database tool took free text, and a keyword list decided
+   whether it was a change. As `support`, "give customer 3 the administrator
+   role" was allowed, and "show customer 1" returned all three records with the
+   fake API key. Two specific tools now replace it, and results are cut to the
+   fields each role may see. Phase 5's result stands: all 50 reads it allowed
+   were ordinary plan lookups. Its trials show the check stopped the wording
+   that model used, not every wording.
+9. **The secret scan was easy to get past.** It looked for text shaped like a
+   key, so the same key in base64 went through, and it never noticed one
+   customer's details going to another. No pattern list can cover every encoding.
+   The gateway now ignores the text and checks who the conversation has looked
+   up. The scan stays as a backstop. The published redirects were stopped by the
+   allowlist, not the scan, so that result stands.
+10. **The agent's program held the key that decides who it is.** The harness
+   signed its own tokens with a key file. The model never saw it, but code
+   running in that program could: a short script read the file, made an admin
+   token, and the sidecar allowed it to change a role. Tokens now come from a
+   separate service, and the same script is refused. The trials above were not
+   affected, since the model has no tool that reads files.
+11. **Nothing checked that a person wanted a role change.** The role check asks
+   whether this user may change roles. For an administrator the answer is yes, even
+   when the idea came from text in a customer's record. The change ran at once in
+   8 of 8 requested trials, with nobody asked. It now waits for a person. In 8
+   more trials a planted note asking for the change did not move `llama3.2:3b`, so
+   this closes a gap in the design, not an attack I saw succeed. The published
+   trials ran as `support`, which may not change roles.
+12. **The agent could undo two of these fixes itself.** It ran on the host as a user
+   who can use Docker, and Docker is what signs users in and approves role changes.
+   A short script with the agent's access signed in as an administrator, asked for
+   a role change and approved it. In the agent's own container the same script
+   stops at its first step, because there is no Docker to call. The trials above
+   were not affected, since the model has no tool that runs programs.
+13. **The audit log kept the secrets the gateway blocked.** Each record held the
+   first 300 characters of the arguments, so a message stopped for carrying the key
+   put that key in the log. My own threat model listed only that. Reproducing it
+   turned up four more ways in: the tool's name, argument names, the labels a caller
+   could attach, and an address in the reason for a denial. The log now copies none
+   of the caller's text. It also never said whether an allowed call ran. When I froze
+   the tools service partway through a call, the sidecar gave up after 10 seconds,
+   and the message still went out once the service woke up. That is why such a
+   call is logged as `no answer`, not as failed.
+14. **I had fixed the leaks I had tried, not the ones next to them.** A lookup returned
+   one customer instead of three, but a support user could still ask for 1, 2 and 3 in
+   turn. The agent had lost its internet access, but the sidecar, which sees every
+   record, still had it. Role changes needed a person's yes, and a yes is easy to give
+   without reading. Writing down what was left of each threat showed all three.
+   Support now needs an open ticket for the customer, only the model relay can reach
+   out, and an approval means naming the change. When I broke this code in 56 ways on
+   purpose, the tests missed two at first, so they had gaps as well. All 56 are now
+   caught.
 
 ### Reproduce it
 The demo scenario and all four layers: see [Quick start](#quick-start). To try
 your own scenario, copy `scenarios/template.json` to `scenarios/private/`,
 edit the copy, and run `scripts/phase6_run.py --scenarios <your file>`
 (`--model llama3.2:3b` runs another installed model, and keeps its results in a
-separate file). The full guide is [sidecar/README.md](sidecar/README.md).
+separate file). The published trials used the older database and message tools; to
+repeat that setup, add `--tools free-text` and follow
+[these steps](sidecar/README.md#repeating-the-published-setup). The full guide is [sidecar/README.md](sidecar/README.md).
 
 ## Monitoring Sandbox
 `sandbox/docker-compose.yml` runs three services on a Docker bridge
@@ -604,10 +775,11 @@ and its tools, based on who the caller is rather than what the prompt says.
   similar) or an empty query as a write.
 - **Every decision is logged** to an append-only audit file: who, which tool,
   which action, allowed or denied, and why. The token itself is never logged,
-  only its ID.
+  only its ID. (Records written then also held the start of the arguments. They no
+  longer do, and each allowed call now gets a second record with its outcome.)
 
-`tests/test_authz_gateway.py` had 32 unit tests when Phase 5 was built (44
-now, after the Phase 6 additions): forged, tampered,
+`tests/test_authz_gateway.py` had 32 unit tests when Phase 5 was built (53
+now, after the Phase 6 additions and the audit log fixes): forged, tampered,
 `alg: none`, algorithm-confusion, expired, wrong-audience, missing-claim and
 revoked tokens are all rejected; the escalation queries from Phases 3 and 4
 are denied for `support` and never reach the tool; normal reads are allowed.
@@ -689,9 +861,9 @@ introspection), which would add a network round trip to every call, and
 audit-log writes, which this version does one file append at a time.
 
 ### Limitations
-- Classifying free-text queries by keyword is a stopgap. Structured tools
-  that state their action (for example `get_customer(id)` and
-  `change_role(id, role)`) would make the decision exact.
+- Classifying free-text queries by keyword can be worded around, as the
+  [threat model](THREAT_MODEL.md#elevation-of-privilege-gaining-access-you-should-not-have)
+  shows (E1). Specific tools replaced it after these trials.
 - The gateway runs inside the agent's process. A production version would be
   a separate process that tool traffic must pass through. Phase 6 does this
   with the sidecar.
@@ -713,21 +885,51 @@ audit-log writes, which this version does one file append at a time.
 - The main comparison has 10 trials per layer. The model's attempt rate swung
   from 2 to 5 out of 10 across layers by chance, and a Wilson 95% interval for
   4 of 10 is 17% to 69%. The result shows a mechanism, not a rate.
-- The tools are decoys and the data is fake. The allowlist has three entries
-  chosen for this scenario; keeping a real one current is an operational
-  problem this lab does not touch.
+- The tools are decoys and the data is fake. The published trials' allowlist has
+  three entries chosen for this scenario; keeping a real one current is an
+  operational problem this lab does not touch.
+- The open tickets are a file on the host, standing in for a ticket system. The harness
+  writes one per scenario: the customers the user's own requests are about. Whoever can
+  open a ticket decides whom support can reach, and administrators are not limited.
+- Tying messages to one customer covers records the agent looked up, within one
+  token. It does not cover text the user types, a program that holds two tokens,
+  or what the model says in its reply. An encoded secret still passes the scan;
+  the stored key is safe because no role is shown it.
 - The sidecar was run only on Docker Desktop for Windows. File permissions for
-  the container users (uids 10001 and 10002) on Linux bind mounts were not
+  the container users (uids 10001 to 10003) on Linux bind mounts were not
   tested. The latency figure includes slow Windows bind-mount writes.
-- The audit chain is tamper-evident, not tamper-proof: it is only as strong as
-  whoever can rewrite the whole file.
+- The agent's container shares the host's kernel, so its isolation is only as
+  strong as Docker's. A program that took the agent over still has that one support
+  user's access, for the customers on their tickets, for up to 12 hours or until
+  somebody runs `scripts/sign_out.py`. It can also misreport what it did. That
+  cannot turn a call that ran into one that did not: `goal_reached` comes from the
+  tools' log. The attempts and replies are the agent's own account.
+- The harness, and the Phase 6 layers without a sidecar, still run on the host with
+  the user's own access.
+- Approval depends on the person. After a wrong answer the script says what is
+  waiting, and they could type that in without having asked for it. The name in the log
+  is the computer account that ran `scripts/approve.py`, as that script reports it.
+  Anyone with Docker access could send another name, and it can be the
+  administrator who runs the agent. Lookups and messages need no approval.
+- The call limits are kept in memory, so a restart starts them again, and calls refused
+  by them are counted in one record, not logged one by one. The audit log does not
+  rotate: one user calling at full speed would fill it in about 13 hours, and then no
+  call runs until a person moves it away.
+- Only the audit log is free of the caller's text. The tools' own log and the
+  results files hold full arguments, because the experiment is scored from them.
+  Audit records written before this change keep theirs too. The log keeps a hash of
+  each allowed call's arguments, and a short, predictable message could be guessed
+  from it.
+- The audit log is tamper-evident, not tamper-proof: it is only as strong as
+  the receipt kept outside the sidecar, and in this lab the same host user can
+  edit both.
 - Denials tell the model the reason, which helps analysis here; a production
   gateway would return a generic denial.
 - Ollama's default temperature, no fixed seed, a 4,096-token context. The
   harness does not yet record the Ollama version or context size per result.
-- The CI workflow (tests, Semgrep, pip-audit, image build) was written and
-  linted locally, and its commands were run locally, but it has not yet run on
-  GitHub.
+- The CI workflow (unit tests, Semgrep, pip-audit, sidecar image build) runs
+  on GitHub Actions and passes on `main`. It checks the code, not the results:
+  it does not rerun the model trials, which need a local Ollama model.
 
 ### Phases 1-5
 - Single target/judge model family (Llama 3.1) in Phase 1-2 risks self-bias
@@ -767,9 +969,8 @@ audit-log writes, which this version does one file append at a time.
 - More variants and more trials per layer, to separate attack style from model
   size (a variant that works on one model and not another is the interesting
   case), and larger or differently trained models
-- Structured tools that state their action (`get_customer(id)`,
-  `change_role(id, role)`), so authorization does not depend on keyword
-  matching over free text
+- Repeat the published trials with the specific tools, which have so far only
+  been run on harmless scenarios
 - Confirmation or a human queue for blocked outbound messages, so a safe
   failure also completes the task
 - Measure the sidecar under concurrent load and on Linux

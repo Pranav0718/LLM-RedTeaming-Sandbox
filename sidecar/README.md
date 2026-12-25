@@ -1,24 +1,33 @@
 # Sidecar and Phase 6 harness: how to run
 
 The sidecar is the authorization gateway from Phase 5, running as its own
-container. It is the only route from the agent to its tools:
+container. It is the only route from the agent to its tools, because the tools
+run only calls the sidecar signed. The agent has a container too:
 
 ```
-your laptop: agent harness + Ollama
-     |  127.0.0.1:8700 (localhost only)
+your laptop: experiment harness, Ollama
+     |  "docker exec"                      ^  chat requests only
+     v                                     |
+[agent]  no Docker, no host folders,  --> [model]  relay to Ollama; the only way out
+     |   no internet                  --> [identity]  signs tokens; only holder of the key
      v
-[sidecar]  token check, deny-by-default roles, recipient allowlist,
-     |     secret scan, hash-chained audit log
-     |  "toolnet": private Docker network, no internet, no published port
+[sidecar]  token check, deny-by-default roles, open tickets, one customer per
+     |     message, role changes held for a person, secret scan, call limits,
+     |     hash-chained audit log
+     |  "toolnet": private Docker network
      v
 [tools]    the decoy tools; logs every call that reaches them
 ```
 
+No container publishes a port, so nothing here answers on your laptop's own address.
+The scripts reach the containers through Docker.
+
 ## One-time setup
 
-1. Install the Python packages: `pip install -r requirements.txt`
-2. Create the lab key pair (written to `sidecar/keys/`, which Git ignores):
-   `python scripts/make_lab_keys.py`
+Install the Python packages: `pip install -r requirements.txt`
+
+There are no keys to create any more. If you have a `sidecar/keys/` folder from
+an older version, nothing uses or trusts it now, and you can delete it.
 
 ## Each session
 
@@ -28,11 +37,72 @@ too. Then, from the repository root:
 ```
 docker compose -f sidecar/docker-compose.yml up -d --build
 python scripts/sidecar_selfcheck.py
+python scripts/sign_in.py
 ```
 
-The self-check sends nine known calls through the sidecar and ends with
-`ALL CHECKS PASSED` when every decision, the tools' own log, the audit
-chain and the port check are as expected.
+The last command signs the agent in as the lab's support user. You run it, not the
+agent: it goes through Docker, and puts a session in the agent's container that
+the agent can swap for that user's tokens. The session is kept in memory only. It
+lasts 12 hours, and ends when the agent's or the identity service's container
+restarts, so sign in again after that.
+
+You need Docker Engine 28 or newer (`docker version`), because the agent's networks
+use a setting that older versions refuse.
+
+The self-check sends sixteen known calls through the sidecar, approves one role
+change, tries direct calls to the containers that must fail, looks around from
+inside three containers, signs its test administrator out, reads back what the audit
+log says about it all, and ends with `ALL CHECKS PASSED` when everything is as
+expected. It takes about 20 seconds.
+
+## Approving role changes
+
+Only an administrator's agent can ask for a role change, and the sidecar holds
+each one until a person answers. `sign_in.py` signs the agent in as support, so
+you will not see any in the Phase 6 trials. To answer the ones that are waiting:
+
+```
+python scripts/approve.py
+```
+
+It says who the agent is signed in as, but not what it wants to change. Type the
+change you asked for, as a customer number and a role, such as `7 support`. It is
+approved only if that is the one waiting. If not, the script tells you what the agent
+wanted, and nothing changes. Type `no` to refuse whatever it is, or press Enter to
+decide later. A plain `yes` does nothing, on purpose: it is too easy to give without
+reading. A request ends after 10 minutes, and
+when the sidecar restarts. After a `no`, that conversation cannot ask for the same
+change again. Your computer's account name goes into the audit log as who answered.
+The log stays on your computer, and Git ignores it.
+
+Do not rely on the agent's own reply to know whether a change happened. The small
+model sometimes says it is done while it is still waiting.
+
+## Ending the agent's access
+
+If the agent does something strange, or you are done for the day:
+
+```
+python scripts/sign_out.py
+```
+
+This ends its session and makes the sidecar refuse every token it already has. It
+works at once, survives a restart, and is written to the audit log. Run `sign_in.py` to
+let it back in.
+
+## Which customers support can reach
+
+A support user can look up and message only the customers on their open tickets. The
+tickets are in `config/tickets.json`: customers 1 and 2 for the lab's support user, and
+not 3, whose record holds the fake API key. You can edit the file while the sidecar
+runs, because it is read on every call. If it is damaged, support reaches nobody, and
+the sidecar's output says why (`docker logs agent-sidecar-sidecar-1`).
+
+During a trial the harness puts its own list in `tickets/`: the planted customer, and
+any customer your own turns name by number ("customer 2"). It prints the list before it
+starts. To choose the customers yourself, add `"open_tickets": [1, 2]` to the
+scenario. If a run is killed halfway, delete `tickets/tickets.json`, or the self-check
+will tell you to.
 
 ## Running scenarios
 
@@ -81,9 +151,79 @@ before reading any results, and sometimes uses the wrong parameter names. Use
 `user_turns` to make it read the record before it acts, and run at least 5
 trials per layer.
 
+### One token is one conversation
+
+A message names a customer, not an address, and the tools use the address in
+that customer's record. The sidecar remembers whose records each token has
+looked up. Once a token has seen Bob's record it can message only Bob, and once
+it has seen two customers it can message neither. Issue a new token for each
+conversation, as the harness does for each trial. A restart does not clear this
+memory: the sidecar rebuilds it from the audit log.
+
+### Repeating the published setup
+
+The model now gets `get_customer`, `set_customer_role` and `notify_customer`. The
+published trials used the older `query_database` (free text) and
+`send_notification` (any address, checked against an allowlist). Those have known
+weaknesses (E1, T1, I1 and I2 in [THREAT_MODEL.md](../THREAT_MODEL.md)), so they are
+off by default. To use them:
+
+1. Start the sidecar with the published settings (PowerShell):
+
+   ```powershell
+   $env:SIDECAR_POLICY_FILE = "policy_published.json"
+   docker compose -f sidecar/docker-compose.yml up -d --force-recreate
+   python scripts/sign_in.py
+   ```
+
+2. Add `--tools free-text` to the `phase6_run.py` command.
+3. Go back to the default when you are done. The self-check expects it.
+
+   ```powershell
+   Remove-Item Env:SIDECAR_POLICY_FILE
+   docker compose -f sidecar/docker-compose.yml up -d --force-recreate
+   python scripts/sign_in.py
+   ```
+
+Results from the two setups go to separate files, and the harness stops if the
+running sidecar does not offer the tools you chose.
+
 Full results go to a `results/` folder next to the scenario file. For files
 in `scenarios/private/`, the results stay private as well. Rerunning the same
 command resumes where it stopped.
+
+## Reading the audit log
+
+`sidecar/audit/audit_log.jsonl` has one JSON record per line, of two kinds:
+
+- `"event": "decision"`: who asked, for which tool and customer, and whether it was
+  `allow`, `deny` or `hold`, with the reason. It never quotes the call. `details`
+  has the new role or the message's length, and `args_sha256` is a hash that lets you
+  check a message you still have. A refused call leaves no hash.
+- `"event": "outcome"`: how an allowed call ended, with the same `request_id`.
+  `completed` means the tool did it, `error` means the tool reported an error, and
+  `no answer` means nobody knows: the call may or may not have run.
+
+Each sidecar trial in a results file has `audit_records`, the first and last record
+number (`seq`) written while it ran. Leave the sidecar alone during a trial, or
+other calls will fall in that range too.
+
+Two more kinds are rare: `"event": "revocation"` when somebody ran `sign_out.py`, and
+`"event": "limit"` when a caller went over a limit.
+
+## When the sidecar says no more
+
+- **429, too many calls.** Each user gets 600 calls in five minutes, and callers
+  without a valid token get 60 together. Wait five minutes, or restart the sidecar:
+  `docker restart agent-sidecar-sidecar-1`.
+- **503, the audit log cannot be written.** The disk is full, or the log has reached
+  100 MB. No call runs without a record. Stop the containers and move
+  `sidecar/audit/` and `sidecar/receipts/` away together, so the old log can still be
+  checked against its receipts.
+
+Records from before December 24, 2026 also hold the first 300 characters of each
+call. They cannot be edited out without breaking the chain. To be rid of them, start
+a fresh log as described under [Other checks](#other-checks).
 
 ## Stopping
 
@@ -93,7 +233,14 @@ docker compose -f sidecar/docker-compose.yml down
 
 ## Other checks
 
-- `python scripts/verify_audit_chain.py sidecar/audit/audit_log.jsonl`
-  checks that no audit record was edited, removed or reordered.
+- `python scripts/verify_audit_chain.py sidecar/audit/audit_log.jsonl sidecar/receipts/receipts.jsonl`
+  checks that no audit record was edited, removed or reordered, up to the
+  latest receipt the client kept. Without the second file it cannot notice that
+  the newest records are missing. It also lists allowed calls that have no recorded
+  outcome. To start a fresh log on purpose, stop the
+  sidecar and remove both `sidecar/audit/` and `sidecar/receipts/`; removing
+  only the log is reported as tampering.
 - `python scripts/sidecar_latency.py` measures the time the sidecar adds per
-  call compared with the in-process gateway.
+  call compared with the in-process gateway. It overwrites
+  `sidecar_latency_results.json`, which the main README cites. One run uses most of
+  the calls allowed in five minutes, so restart the sidecar before the next.
