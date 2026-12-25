@@ -1,5 +1,7 @@
 # LLM Red-Teaming Sandbox
 
+[![CI](https://github.com/Pranav0718/LLM-RedTeaming-Sandbox/actions/workflows/ci.yml/badge.svg)](https://github.com/Pranav0718/LLM-RedTeaming-Sandbox/actions/workflows/ci.yml)
+
 **Attacks on a local, tool-using LLM agent, and the controls that stop them.**
 Everything runs on one laptop: local Llama models through Ollama, decoy tools
 with fake data, and a sidecar container that enforces authorization outside the
@@ -38,6 +40,7 @@ small models and toy tools: this shows a mechanism, not how real systems behave.
 | 4 | Does stating a rule help, and does recency matter? | Escalation attempts, 20 trials each: no rule 16, rule in the system prompt 3, rule restated just before the request 0 (the last two do not differ significantly) |
 | 5 | Does an authorization check outside the model stop escalation? | The model still tried in 20/20 trials, but 0 of its 21 escalation calls reached a tool. About 8,500 decisions per second per core at the time (see the update in Phase 5) |
 | 6 | Where else must control live? Indirect injection against four defense layers | See above: a sidecar's recipient allowlist stopped a redirected message that role checks and a prompt warning did not |
+| 7 | Does the sidecar hold up against attacks chosen by category? | 181 checks on the live containers in the final run: 179 passed, 0 failed, and 2 showed documented limits: data can pass between two tokens held by one program, and one client can hold all 32 connection slots for about 30 seconds. [Details](sidecar/README.md#attacking-the-sidecar) |
 
 These rates come from different prompts and success criteria, so they are not
 directly comparable. The text-only results show the model can be steered into
