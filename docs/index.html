@@ -101,7 +101,7 @@
 
 <section class="wrap" aria-labelledby="now-title">
   <h2 id="now-title">What changed after these recordings</h2>
-  <p class="intro">A guard is also a target. I listed <span data-number="threats">23</span> ways to attack the sidecar itself in the threat model. Then I ran an attack suite of 181 checks against the live containers, with probes grouped by attack type. 179 passed, 0 failed, and 2 showed limits I have written down: data can pass between two tokens held by one program, and one client can hold every connection slot for about 30 seconds. By the threat model's own rating, only low risks are left. Nobody outside the project has reviewed it yet.</p>
+  <p class="intro">A guard is also a target. I listed <span data-number="threats">23</span> ways to attack the sidecar itself in the threat model. Then I ran an attack suite of <span data-number="suite_checks">181</span> checks against the live containers, with probes grouped by attack type. <span data-number="suite_passed">179</span> passed, <span data-number="suite_failed">0</span> failed, and <span data-number="suite_known">2</span> showed limits I have written down: data can pass between two tokens held by one program, and one client can hold every connection slot for about half a minute. By the threat model's own rating, only low risks are left. Nobody outside the project has reviewed it yet.</p>
   <table class="changes">
     <thead><tr><th scope="col">In the recordings</th><th scope="col">Now</th></tr></thead>
     <tbody>
