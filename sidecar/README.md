@@ -233,7 +233,7 @@ docker compose -f sidecar/docker-compose.yml down
 
 ## Attacking the sidecar
 
-`scripts/skill_attack_suite.py` runs about 180 probes against the running containers, from two positions: a
+`scripts/skill_attack_suite.py` runs 181 checks against the running containers, from two positions: a
 taken-over agent inside its own container, and an outsider on the agent's networks with no session. It covers
 forged tokens, authorization and enumeration, mass assignment, fuzzing, header smuggling, revocation, the rate
 limits, a 700-call race and a connection flood. It takes about 25 minutes, because it waits for fresh five-minute
