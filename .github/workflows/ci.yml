@@ -68,6 +68,10 @@ jobs:
       # Core requirements only. PyRIT and garak pull in very large dependency
       # trees and run only the Phase 1-2 scripts.
       - run: pip-audit -r requirements.txt --progress-spinner off
+      # What the images install: a complete list with hashes, so pip is not needed.
+      - run: >
+          pip-audit --disable-pip --require-hashes --progress-spinner off
+          -r sidecar/requirements-gateway.txt -r sidecar/requirements-agent.txt
 
   sidecar-images:
     name: Sidecar images build

@@ -1,0 +1,16 @@
+# The agent. It holds no key, no customer data and no policy, and has no Docker.
+# Build context is the repo root (see docker-compose.yml).
+# Pinned by digest so the base image cannot change underneath the build.
+FROM python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
+
+RUN --mount=type=bind,source=sidecar/requirements-agent.txt,target=/requirements.txt \
+    pip install --no-cache-dir --require-hashes -r /requirements.txt \
+ && useradd --create-home --uid 10004 agent
+
+WORKDIR /app
+COPY scripts/agent_loop.py scripts/identity_client.py scripts/sidecar_client.py scripts/tool_calls.py ./
+COPY sidecar/agent.py ./
+
+USER agent
+# Idle until a person's program starts a step with "docker exec".
+CMD ["sleep", "infinity"]

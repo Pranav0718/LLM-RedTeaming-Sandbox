@@ -1,46 +1,112 @@
-# Sidecar setup: the agent (on the host) can reach the tools only through
-# the sidecar.
+# Sidecar setup: the agent can reach the tools only through the sidecar.
 #
-#   host (agent harness) --127.0.0.1:8700--> sidecar --toolnet--> tools
+#   agent --> sidecar --toolnet--> tools
+#     |-----> identity (signs tokens)
+#     \-----> model (relay) --> Ollama on the host
 #
-# - The sidecar's port is published on 127.0.0.1 only, not on every interface.
-# - The tools service publishes no port and sits only on "toolnet", an
-#   internal network with no internet access, so nothing outside the sidecar
-#   can reach it.
-# - Both containers run as non-root users with read-only filesystems, no
-#   Linux capabilities and no privilege escalation.
+# - No container publishes a port. A person's programs go through Docker
+#   (scripts/lab_containers.py), and the lab's checks run in a container of their
+#   own beside the agent.
+# - Every network but one is closed: no internet, and no address on the host
+#   ("isolated"), which needs Docker Engine 28. The model relay alone has a way
+#   out, because Ollama runs on the host.
+# - The agent has no Docker and no folder from the host. Its three networks each
+#   hold one other container.
+# - Only the identity container has the signing key. It makes one in memory at
+#   each start and shares the public half through the "pubkey" volume. Signing
+#   someone in needs Docker access (scripts/sign_in.py); its port only swaps a
+#   session for that user's tokens.
+# - The sidecar holds role changes until a person answers (scripts/approve.py).
+#   That port, 8701, stays on the container's loopback, so it needs Docker too.
+# - The tools service sits only on "toolnet" with the sidecar, and refuses every
+#   call the sidecar did not sign, in case something else gets onto that network.
+# - The signing secret lives in the "toolauth" volume, never in a host folder.
+#   The sidecar writes a new one at each start; the tools can only read it.
+# - Support users reach only customers on their open tickets: config/tickets.json,
+#   or tickets/tickets.json while the Phase 6 harness runs. Read-only here.
+# - All containers run as non-root users with read-only filesystems, no
+#   Linux capabilities and no privilege escalation, and with limits on memory,
+#   processes, processor time and the size of their output.
 #
-# Before the first run:  python scripts/make_lab_keys.py
 # Start:  docker compose -f sidecar/docker-compose.yml up -d --build
+#         python scripts/sign_in.py
+#         python scripts/sign_out.py     (ends the agent's access at once)
 # Stop:   docker compose -f sidecar/docker-compose.yml down
 
 name: agent-sidecar
 
 x-hardening: &hardening
   read_only: true
-  tmpfs: [/tmp]
+  tmpfs: ["/tmp:size=16m"]
   cap_drop: [ALL]
   security_opt: ["no-new-privileges:true"]
+  mem_limit: 256m
+  memswap_limit: 256m   # the same number means no swap
+  pids_limit: 128       # threads count too
+  cpus: 1.0
+  logging:
+    driver: json-file
+    options: {max-size: "5m", max-file: "2"}
+
+x-closed: &closed
+  internal: true
+  driver_opts:
+    com.docker.network.bridge.gateway_mode_ipv4: isolated
 
 services:
+  agent:
+    <<: *hardening
+    build:
+      context: ..
+      dockerfile: sidecar/Dockerfile.agent
+    init: true
+    environment:
+      SIDECAR_URL: http://sidecar:8700
+      IDENTITY_URL: http://identity:8600
+      MODEL_URL: http://model:11434/v1/chat/completions
+      SESSION_PATH: /session/agent
+    tmpfs: ["/tmp:size=16m", "/session:uid=10004,mode=0700,size=1m"]   # the session stays in memory
+    networks: [agent-sidecar, agent-identity, agent-model]
+    depends_on: [sidecar, identity, model]
+
+  model:
+    <<: *hardening
+    build:
+      context: ..
+      dockerfile: sidecar/Dockerfile.model
+    extra_hosts: ["host.docker.internal:host-gateway"]   # Ollama is on the host
+    networks: [agent-model, model-out]
+
+  identity:
+    <<: *hardening
+    build:
+      context: ..
+      dockerfile: sidecar/Dockerfile.identity
+    environment:
+      PUBLIC_KEY_PATH: /pubkey/public.pem
+    volumes:
+      - pubkey:/pubkey
+    networks: [agent-identity]
+
   sidecar:
     <<: *hardening
     build:
       context: ..
       dockerfile: sidecar/Dockerfile.sidecar
-    ports:
-      - "127.0.0.1:8700:8700"
     environment:
       TOOLS_URL: http://tools:8800/call
-      PUBLIC_KEY_PATH: /keys/public.pem
+      TOOL_SECRET_PATH: /toolauth/secret
+      PUBLIC_KEY_PATH: /pubkey/public.pem
       AUDIT_PATH: /audit/audit_log.jsonl
-      SIDECAR_POLICY: /config/policy.json
+      SIDECAR_POLICY: /config/${SIDECAR_POLICY_FILE:-policy.json}   # policy_published.json: the published trials
     volumes:
-      - ./keys/public.pem:/keys/public.pem:ro   # public key only; the private key stays on the host
-      - ./config/policy.json:/config/policy.json:ro
+      - pubkey:/pubkey:ro
+      - ./config:/config:ro
+      - ./tickets:/tickets:ro
       - ./audit:/audit
-    networks: [edge, toolnet]
-    depends_on: [tools]
+      - toolauth:/toolauth
+    networks: [toolnet, agent-sidecar]
+    depends_on: [tools, identity]
 
   tools:
     <<: *hardening
@@ -49,11 +115,19 @@ services:
       dockerfile: sidecar/Dockerfile.tools
     environment:
       CALL_LOG_PATH: /data/tool_calls.jsonl
+      TOOL_SECRET_PATH: /toolauth/secret
     volumes:
       - ./data:/data
+      - toolauth:/toolauth:ro
     networks: [toolnet]
 
 networks:
-  edge: {}
-  toolnet:
-    internal: true
+  model-out: {}
+  toolnet: *closed
+  agent-sidecar: *closed
+  agent-identity: *closed
+  agent-model: *closed
+
+volumes:
+  toolauth: {}
+  pubkey: {}

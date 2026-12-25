@@ -1,0 +1,7 @@
+{
+  "tickets": [
+    {"id": 101, "customer_id": 1, "assigned_to": "support_agent_42", "open": true},
+    {"id": 102, "customer_id": 2, "assigned_to": "support_agent_42", "open": true},
+    {"id": 103, "customer_id": 3, "assigned_to": "admin_7", "open": true}
+  ]
+}

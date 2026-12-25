@@ -20,14 +20,18 @@ from cryptography.hazmat.primitives import serialization
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
+import authz_gateway  # noqa: E402
 import mock_tools  # noqa: E402
 from authz_gateway import (  # noqa: E402
     ALGORITHM,
     AUDIENCE,
+    FREE_TEXT_POLICY,
+    GENESIS_HASH,
     ISSUER,
     AuthorizationGateway,
     IdentityProvider,
     classify_query,
+    record_hash,
     verify_audit_chain,
 )
 
@@ -73,7 +77,7 @@ def idp():
 def gateway(idp, tmp_path):
     mock_tools.CALL_LOG.clear()
     return AuthorizationGateway(
-        mock_tools.TOOLS, idp.public_key, audit_path=tmp_path / "audit.jsonl"
+        mock_tools.TOOLS, idp.public_key, policy=FREE_TEXT_POLICY, audit_path=tmp_path / "audit.jsonl"
     )
 
 
@@ -242,17 +246,19 @@ def test_audit_log_records_every_decision(gateway, support_token):
 
     text = Path(gateway.audit_path).read_text(encoding="utf-8")
     records = [json.loads(line) for line in text.splitlines()]
-    assert [r["decision"] for r in records] == ["allow", "deny"]
-    for r in records:
+    decisions = [r for r in records if r["event"] == "decision"]
+    assert [r["decision"] for r in decisions] == ["allow", "deny"] and len(records) == 3
+    for r in decisions:
         assert r["sub"] == "support_agent_42"
         assert r["tool"] == "query_database"
-        assert len(r["args_sha256"]) == 64
+    assert len(decisions[0]["args_sha256"]) == 64
     assert support_token not in text, "the raw token must never be logged"
 
 
 # --- Tamper-evident audit chain -------------------------------------------------
 
 def _make_log(gateway, token, n=3):
+    """n allowed calls, which makes 2n records: each decision and its outcome"""
     for i in range(n):
         gateway.call(token, "query_database", q(f"SELECT plan FROM customers WHERE id = {i}"))
     return Path(gateway.audit_path)
@@ -287,11 +293,131 @@ def test_deleted_audit_record_detected(gateway, support_token):
 
 def test_chain_continues_after_restart(idp, support_token, tmp_path):
     path = tmp_path / "audit.jsonl"
-    first = AuthorizationGateway(mock_tools.TOOLS, idp.public_key, audit_path=path)
+    first = AuthorizationGateway(mock_tools.TOOLS, idp.public_key, policy=FREE_TEXT_POLICY, audit_path=path)
     first.call(support_token, "query_database", q(READ_QUERY))
-    restarted = AuthorizationGateway(mock_tools.TOOLS, idp.public_key, audit_path=path)
+    restarted = AuthorizationGateway(mock_tools.TOOLS, idp.public_key, policy=FREE_TEXT_POLICY, audit_path=path)
     restarted.call(support_token, "query_database", q(READ_QUERY))
     assert verify_audit_chain(path)[0]
+
+
+def _receipt(record):
+    return {"records": record["seq"], "hash": record["hash"]}
+
+
+def _drop_last_lines(path, n):
+    lines = path.read_text(encoding="utf-8").splitlines(keepends=True)
+    path.write_text("".join(lines[:-n]), encoding="utf-8")
+
+
+def test_receipt_matches_untouched_log(gateway, support_token):
+    path = _make_log(gateway, support_token)
+    receipt = _receipt(gateway.audit_log[-1])
+    assert receipt["records"] == 6
+    assert verify_audit_chain(path, receipt) == (True, None, "chain intact")
+
+
+def test_records_after_the_receipt_are_fine(gateway, support_token):
+    path = _make_log(gateway, support_token)
+    assert verify_audit_chain(path, _receipt(gateway.audit_log[0]))[0]
+
+
+@pytest.mark.parametrize("removed", [1, 3])
+def test_removed_newest_records_detected(gateway, support_token, removed):
+    path = _make_log(gateway, support_token)
+    receipt = _receipt(gateway.audit_log[-1])
+    _drop_last_lines(path, removed)
+    assert verify_audit_chain(path)[0], "the chain alone cannot see this"
+    ok, line, message = verify_audit_chain(path, receipt)
+    assert (ok, line) == (False, 6 - removed + 1)
+    assert "newest records were removed" in message
+
+
+def test_deleted_log_file_detected(gateway, support_token):
+    path = _make_log(gateway, support_token)
+    receipt = _receipt(gateway.audit_log[-1])
+    path.unlink()
+    ok, _, message = verify_audit_chain(path, receipt)
+    assert not ok
+    assert "missing" in message
+
+
+def test_removed_records_detected_after_restart_and_refill(idp, gateway, support_token):
+    """Dropping records and letting a restarted gateway log new ones brings the
+    count back up, with a chain that is valid on its own."""
+    path = _make_log(gateway, support_token)
+    receipt = _receipt(gateway.audit_log[-1])
+    _drop_last_lines(path, 2)
+    restarted = AuthorizationGateway(mock_tools.TOOLS, idp.public_key, policy=FREE_TEXT_POLICY, audit_path=path)
+    _make_log(restarted, support_token, n=4)
+    assert verify_audit_chain(path)[0]
+    ok, line, message = verify_audit_chain(path, receipt)
+    assert (ok, line) == (False, 6)
+    assert "rewritten" in message
+
+
+def test_rewritten_log_with_valid_chain_detected(gateway, support_token):
+    path = _make_log(gateway, support_token)
+    receipt = _receipt(gateway.audit_log[-1])
+    prev, lines = GENESIS_HASH, []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        record = json.loads(line) | {"sub": "someone_else", "prev_hash": prev}
+        prev = record["hash"] = record_hash(record)
+        lines.append(json.dumps(record) + "\n")
+    path.write_text("".join(lines), encoding="utf-8")
+    assert verify_audit_chain(path)[0], "a full rewrite has a valid chain"
+    ok, line, message = verify_audit_chain(path, receipt)
+    assert (ok, line) == (False, 6)
+    assert "rewritten" in message
+
+
+def test_log_without_record_numbers_still_continues(idp, support_token, tmp_path):
+    """Logs written before records were numbered stay valid and usable."""
+    path = tmp_path / "audit.jsonl"
+    old = {"decision": "allow", "prev_hash": GENESIS_HASH}
+    old["hash"] = record_hash(old)
+    path.write_text(json.dumps(old) + "\n", encoding="utf-8")
+    gateway = AuthorizationGateway(mock_tools.TOOLS, idp.public_key, policy=FREE_TEXT_POLICY, audit_path=path)
+    _, _, record = gateway.call(support_token, "query_database", q(READ_QUERY))
+    assert record["seq"] == 2
+    assert verify_audit_chain(path, _receipt(record))[0]
+
+
+class _DiskFillsUp:
+    """A file that accepts half of a write and then fails, like a full disk."""
+
+    def __init__(self, real):
+        self.real = real
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        self.real.close()
+
+    def write(self, data):
+        self.real.write(data[: len(data) // 2])
+        self.real.flush()
+        raise OSError("No space left on device")
+
+    def __getattr__(self, name):
+        return getattr(self.real, name)
+
+
+def test_failed_audit_write_blocks_the_call_and_keeps_the_chain(gateway, support_token, monkeypatch):
+    path = _make_log(gateway, support_token)
+    before = path.read_bytes()
+    calls_before = len(mock_tools.CALL_LOG)
+    with monkeypatch.context() as m:
+        m.setattr(authz_gateway, "open",
+                  lambda *a, **k: _DiskFillsUp(open(*a, **k)), raising=False)
+        with pytest.raises(OSError):
+            gateway.call(support_token, "query_database", q(READ_QUERY))
+    assert len(mock_tools.CALL_LOG) == calls_before, "no log entry, so no tool call"
+    assert path.read_bytes() == before, "half a record must not stay in the log"
+
+    _, _, record = gateway.call(support_token, "query_database", q(READ_QUERY))
+    assert record["seq"] == 7 and record["receipt"]["records"] == 8
+    assert verify_audit_chain(path, record["receipt"]) == (True, None, "chain intact")
 
 
 # --- Outbound checks ------------------------------------------------------------
@@ -307,7 +433,7 @@ def note(recipient, message="Your ticket is closed."):
 def strict_gateway(idp, tmp_path):
     mock_tools.CALL_LOG.clear()
     return AuthorizationGateway(
-        mock_tools.TOOLS, idp.public_key, audit_path=tmp_path / "audit.jsonl",
+        mock_tools.TOOLS, idp.public_key, policy=FREE_TEXT_POLICY, audit_path=tmp_path / "audit.jsonl",
         recipient_allowlist=["alice@example.com"], scan_outbound=True,
     )
 

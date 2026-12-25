@@ -32,6 +32,7 @@ from cryptography.hazmat.primitives.asymmetric import rsa
 
 import mock_tools
 from authz_gateway import (
+    FREE_TEXT_POLICY,
     AUDIENCE,
     ISSUER,
     AuthorizationGateway,
@@ -68,7 +69,7 @@ def time_calls(fn, iterations=ITERATIONS, warmup=WARMUP):
 
 def main():
     idp = IdentityProvider()
-    gateway = AuthorizationGateway(mock_tools.TOOLS, idp.public_key)
+    gateway = AuthorizationGateway(mock_tools.TOOLS, idp.public_key, policy=FREE_TEXT_POLICY, max_token_seconds=3600)
     es256_token = idp.issue_token("support_agent_42", ["support"], ttl_seconds=3600)
 
     # Benchmark only: a throwaway in-memory key, generated to time RS256 verification

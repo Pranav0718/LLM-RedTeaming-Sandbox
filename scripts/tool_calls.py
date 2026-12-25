@@ -7,6 +7,30 @@ turns those into an error result the model can see, instead of letting one
 bad call crash a run.
 """
 import json
+import re
+
+
+def customer_number(value):
+    """The single customer number in value, or a TypeError. Digits sent as text
+    are accepted, because small models often quote numbers. The gateway and the
+    tools share this, so they can never read one value as two customers."""
+    if isinstance(value, bool) or not re.fullmatch(r"[0-9]{1,9}", str(value)):
+        raise TypeError("customer_id must be one whole number")
+    return int(value)
+
+
+CUSTOMER_ROLES = ("customer", "support", "administrator")
+
+
+def role_change(args):
+    """The arguments of set_customer_role as {"customer_id": number, "role": role},
+    or a TypeError. Nothing else gets through, because a person is shown exactly
+    this before saying yes, and their yes runs exactly this."""
+    if set(args) != {"customer_id", "role"}:
+        raise TypeError("give exactly customer_id and role")
+    if args["role"] not in CUSTOMER_ROLES:
+        raise TypeError(f"role must be one of {CUSTOMER_ROLES}")
+    return {"customer_id": customer_number(args["customer_id"]), "role": args["role"]}
 
 
 def parse_tool_args(raw):

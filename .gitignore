@@ -20,10 +20,14 @@ agent_call_log.jsonl
 node_modules/
 .promptfoo/
 
-# Sidecar runtime: lab keys (never commit), tool-call and audit logs
+# Sidecar runtime: tool-call and audit logs, receipts, the tickets of the trial
+# that is running, and the keys and session files of older versions (never commit)
+sidecar/session/
 sidecar/keys/
 sidecar/data/
 sidecar/audit/
+sidecar/receipts/
+sidecar/tickets/
 
 # Phase 6 attack scenarios you have not chosen to publish
 scenarios/private/

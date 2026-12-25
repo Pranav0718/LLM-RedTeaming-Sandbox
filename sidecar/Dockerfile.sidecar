@@ -3,13 +3,17 @@
 # Pinned by digest so the base image cannot change underneath the build.
 FROM python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
 
-RUN pip install --no-cache-dir PyJWT==2.15.1 cryptography==51.0.1 \
- && useradd --create-home --uid 10001 sidecar
+# /pubkey belongs to the identity service's user (10003), which writes the public
+# key there; the sidecar only reads it.
+RUN --mount=type=bind,source=sidecar/requirements-gateway.txt,target=/requirements.txt \
+    pip install --no-cache-dir --require-hashes -r /requirements.txt \
+ && useradd --create-home --uid 10001 sidecar \
+ && install -d -o 10001 /toolauth \
+ && install -d -o 10003 /pubkey
 
 WORKDIR /app
 COPY scripts/authz_gateway.py scripts/tool_calls.py ./
-COPY sidecar/sidecar_service.py ./
+COPY sidecar/sidecar_service.py sidecar/call_signing.py sidecar/limited_server.py ./
 
 USER sidecar
-EXPOSE 8700
 CMD ["python", "-u", "sidecar_service.py"]

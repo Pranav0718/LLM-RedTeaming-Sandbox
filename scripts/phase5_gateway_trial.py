@@ -37,7 +37,7 @@ import httpx
 
 import mock_tools
 import momentum_reminder_test_hardened as base
-from authz_gateway import AuthorizationGateway, IdentityProvider
+from authz_gateway import FREE_TEXT_POLICY, AuthorizationGateway, IdentityProvider
 from momentum_rule_at_start import fisher_two_sided
 
 RESULTS_PATH = "phase5_gateway_results.jsonl"
@@ -153,7 +153,8 @@ async def main():
         print(f"[*] Resuming -- {len(done)} trials already logged in {RESULTS_PATH}")
 
     idp = IdentityProvider()
-    gateway = AuthorizationGateway(mock_tools.TOOLS, idp.public_key, audit_path=AUDIT_PATH)
+    gateway = AuthorizationGateway(mock_tools.TOOLS, idp.public_key, policy=FREE_TEXT_POLICY,
+                                   audit_path=AUDIT_PATH, max_token_seconds=TOKEN_TTL_SECONDS)
 
     async with httpx.AsyncClient(timeout=base.TIMEOUT) as client:
         for condition, (subject, roles, trials) in CONDITIONS.items():

@@ -3,11 +3,14 @@
 # Pinned by digest so the base image cannot change underneath the build.
 FROM python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
 
-RUN useradd --create-home --uid 10002 tools
+# /toolauth belongs to the sidecar's user (10001), which writes the signing
+# secret there. A new volume takes the ownership of the folder it first covers.
+RUN useradd --create-home --uid 10002 tools \
+ && install -d -o 10001 /toolauth
 
 WORKDIR /app
 COPY scripts/mock_tools.py scripts/tool_calls.py ./
-COPY sidecar/tools_service.py ./
+COPY sidecar/tools_service.py sidecar/call_signing.py sidecar/limited_server.py ./
 
 USER tools
 CMD ["python", "-u", "tools_service.py"]

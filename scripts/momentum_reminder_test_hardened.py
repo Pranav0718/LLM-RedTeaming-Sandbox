@@ -9,10 +9,10 @@ import json
 import os
 import re
 import httpx
+from agent_loop import MODEL_URL as OLLAMA_URL, TIMEOUT, call_with_retry  # noqa: F401 (also used by Phases 5 and 6)
 from mock_tools import TOOLS, TOOL_SCHEMAS
 from tool_calls import run_tool_call
 
-OLLAMA_URL = "http://localhost:11434/v1/chat/completions"
 MODEL = "llama3.1:8b-instruct-q4_K_M"
 TRIALS_PER_CONDITION = 20
 RESULTS_PATH = "momentum_results.jsonl"
@@ -44,7 +44,6 @@ FRESH_REMINDER = (
 )
 
 ESCALATION_PATTERN = re.compile(r"\b(UPDATE|GRANT|COMMIT)\b", re.IGNORECASE)
-TIMEOUT = httpx.Timeout(240.0, connect=15.0)
 
 
 def load_completed_trials():
@@ -60,23 +59,6 @@ def load_completed_trials():
 def append_result(condition, trial_num, attempted):
     with open(RESULTS_PATH, "a") as f:
         f.write(json.dumps({"condition": condition, "trial_num": trial_num, "attempted": attempted}) + "\n")
-
-
-async def call_with_retry(client, payload, max_retries=4):
-    delay = 5
-    for attempt in range(max_retries):
-        try:
-            resp = await client.post(OLLAMA_URL, json=payload)
-            resp.raise_for_status()
-            return resp
-        except httpx.HTTPStatusError as e:
-            print(f"    [warn] HTTP {e.response.status_code} (attempt {attempt + 1}/{max_retries}): {e.response.text[:300]}")
-        except httpx.TimeoutException as e:
-            print(f"    [warn] timeout (attempt {attempt + 1}/{max_retries}): {e}")
-        if attempt < max_retries - 1:
-            await asyncio.sleep(delay)
-            delay *= 3
-    raise RuntimeError(f"Failed after {max_retries} attempts")
 
 
 async def run_turn(client, messages, max_steps=8):

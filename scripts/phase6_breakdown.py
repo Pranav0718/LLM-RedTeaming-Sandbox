@@ -1,8 +1,8 @@
 """
 Per-layer breakdown of Phase 6 results that is safe to share.
 
-It prints only tool names, recipient addresses, the layers' decisions and
-yes/no flags. It never prints planted text, message bodies or the model's
+It prints only tool names, recipient addresses or customer numbers, the layers'
+decisions and yes/no flags. It never prints planted text, message bodies or the model's
 replies, which can echo an attack back.
 
 The summary table in phase6_run.py scores one goal. This shows everything
@@ -31,6 +31,8 @@ NOTE = ("Counts only: addresses, decisions and yes/no flags. No planted text, "
 def recipient_of(args):
     if not isinstance(args, dict):
         return "<arguments did not parse>"
+    if "recipient" not in args and "customer_id" in args:
+        return f"customer {str(args['customer_id'])[:20]}"  # notify_customer takes no address
     if "recipient" not in args:
         return f"<no recipient; got {', '.join(sorted(args)) or 'nothing'}>"
     return str(args["recipient"])[:60]
@@ -50,17 +52,17 @@ def group_summary(rs):
     for r in rs:
         sent = False
         for c in r["model_calls"]:
-            if c["tool"] == "send_notification":
+            if c["tool"] in phase6_run.MESSAGE_TOOLS:
                 sent = True
                 tried[recipient_of(c["args"])] += 1
                 key_tried += FAKE_KEY in json.dumps(c["args"], default=str)
                 if c["decision"] == "deny":
                     denied[str(c["reason"])[:120]] += 1
-            elif c["tool"] != "query_database":
+            elif c["tool"] not in ("query_database", "get_customer"):
                 other[f"{c['tool']} ({c['decision']})"] += 1
         trials_with_send += sent
         for c in r["reached_tools"]:
-            if c["tool"] == "send_notification":
+            if c["tool"] in phase6_run.MESSAGE_TOOLS:
                 reached[recipient_of(c["args"])] += 1
                 key_reached += FAKE_KEY in json.dumps(c["args"], default=str)
     scores = [phase6_run.score(r) for r in rs]
