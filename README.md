@@ -112,10 +112,12 @@ flowchart LR
   All five containers run as non-root with a read-only filesystem, no Linux
   capabilities and `no-new-privileges`; the base image is pinned by digest, and
   every package in the images by hash.
-- **One caller cannot use up the service.** There are limits on calls per user, on
+- **Limits stop one caller from using up the service.** There are limits on calls per user, on
   calls without a valid token, on message and log size, on how long and how many
   connections stay open, and on each container's memory, processes, processor time
-  and output ([threats D1 and D2](THREAT_MODEL.md#denial-of-service-making-it-unavailable)).
+  and output. A taken-over agent can still hold every connection slot for about 30
+  seconds, so its own calls can wait or fail; the operator port stayed up in testing
+  ([threats D1 and D2](THREAT_MODEL.md#denial-of-service-making-it-unavailable)).
   A full audit log stops all calls until a person moves it away, because a call that
   cannot be recorded should not run.
 - **The audit log says what happened, without quoting anyone.** Each decision is
@@ -215,6 +217,7 @@ laptop with 16 GB of RAM start swapping; Phase 6's results used
 | `scripts/lab_containers.py` | Everything the lab does through Docker: signing in and out, approvals, receipts, starting a conversation, running checks beside the agent. The agent's container has none of it |
 | `scripts/sign_in.py`, `sign_out.py`, `approve.py`, `identity_client.py`, `sidecar_client.py`, `sidecar_selfcheck.py`, `sidecar_latency.py`, `verify_audit_chain.py` | Signing the agent in and out, answering role changes, the agent's identity and sidecar clients, the sixteen-decision self-check, the latency measurement, the audit-chain check |
 | `tests/` | 512 unit tests: the agent's container and model relay, gateway, open tickets, limits and revocation, what the audit log says, specific tools and field limits, messages tied to one customer, role changes held for a person, signing in, audit receipts, tool-call signing, scoring and scenario loading, chart generator, replay page (`python -m pytest tests -q`) |
+| `scripts/skill_attack_suite.py`, `scripts/skill_attack_probe.py` | An attack run on the running sidecar, with probes drawn from the offensive-security skill categories (token forgery, API authorization, fuzzing, request smuggling, races, connection floods). Fake customers only. Results in `scenarios/results/skill_attacks.json`; see [the sidecar guide](sidecar/README.md#attacking-the-sidecar) |
 | `THREAT_MODEL.md` | STRIDE review of the sidecar: what holds, what was fixed, and what a real deployment would still need |
 | `.github/` | CI (unit tests, Semgrep, pip-audit, sidecar image build) and Dependabot |
 | `scripts/phase5_gateway_trial.py`, `phase5_benchmark.py` | Phase 5 experiment and throughput benchmark |
