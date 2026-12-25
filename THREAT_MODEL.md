@@ -3,7 +3,7 @@
 A STRIDE review of the sidecar in `sidecar/` and the gateway it runs
 (`scripts/authz_gateway.py`). Reviewed 2026-12-24 against commit `5c6e053`;
 S3, S4, T2, R1, R2, I3 and E1 were fixed the same day, and most of T1, I1 and I2.
-S2, T5, D1, D2 and what could be closed of T1 and I1 followed on 2026-12-25.
+S2, T5, D1 and what could be closed of T1 and I1 followed on 2026-12-25. D2 is bounded, not closed: see its row.
 
 **Result:** the token checks and the deny-by-default policy held up. The
 weak points were around them, and they have been dealt with: a keyword check that
@@ -133,7 +133,7 @@ flowchart LR
 | ID | Threat | Today | Priority |
 |---|---|---|---|
 | D1 | Fill the disk or memory without a token | **Fixed. Tested.** 200 calls with no token used to add 200 records to the log and 200 to memory. In five minutes the sidecar now decides 60 calls without a valid token and 600 per user, and refuses the rest with a 429 and one record for all of them. In a flood of 4,000 junk calls, 60 were decided and 3,940 refused, and 20 real calls in between all worked. Memory keeps the newest 1,000 records. The log stops at 100 MB, and so does the tools' own. There is no rotation, because dropping old records would hide what happened: when the log is full no call runs until a person moves it away. What is left: one user calling at full speed could fill it in about 13 hours. | Low |
-| D2 | Tie up the server with stalled connections | **Fixed. Tested.** 50 stalled clients used to hold 50 threads for as long as they liked. Every service now cuts a connection after 10 seconds of silence or 30 seconds in all (longer for the model relay, which waits for answers), and takes 32 at once (8 for the relay). With 200 connections held open, the agent's port was blocked for 29 seconds and then worked, and the person's port answered throughout. All five containers have limits on memory, processes, processor time and output. What is left: a taken-over agent can keep its own port busy, which stops only its own work. | Low |
+| D2 | Tie up the server with stalled connections | **Bounded. Tested.** 50 stalled clients used to hold 50 threads for as long as they liked. Every service now cuts a connection after 10 seconds of silence or 30 seconds in all (longer for the model relay, which waits for answers), and takes 32 at once (8 for the relay). With 200 connections held open, the agent's port was blocked for 29 seconds and then worked, and the person's port answered throughout. All five containers have limits on memory, processes, processor time and output. What is left: a taken-over agent can hold all 32 slots for about 30 seconds, and its own legitimate calls wait or are refused while it does. In the suite's flood, the agent's own read was refused. The person's port answered during and after the flood. Nothing else was flooded. Service to the agent cannot be guaranteed while the agent is hostile. | Low |
 | D3 | Take the sidecar down | **Accepted.** The agent then loses its tools, which is the safe way to fail. | Low |
 | D4 | Lock out valid users when clocks differ | **Avoided in the lab.** Just after Docker started, its clock ran slightly behind the host's, and brand-new tokens were refused as not yet valid. Tokens are now issued and checked by containers that share one clock, and 20 tokens used the moment they were issued were all accepted. An identity provider on another machine would need a few seconds of tolerance. | Low |
 
@@ -189,8 +189,7 @@ by a service the agent does not control, and an agent without Docker access), **
 call's outcome, and who approved a role change), **I1** (one customer per lookup,
 listed fields only, and only customers on an open ticket), **I2** (each message tied
 to the one customer the conversation has looked up), **T1** (a person names each role
-change), **S2** (short tokens only, and a way to end a user's access), **D1** and **D2**
-(limits on calls, log size, time and connections), **T5** (packages checked by hash),
+change), **S2** (short tokens only, and a way to end a user's access), **D1** (limits on calls, log size and time), and **D2** as bounded rather than fixed (see the table), **T5** (packages checked by hash),
 and no internet for the sidecar and the identity service.
 
 A lab cannot close the rest. Before this design guarded real tools, it would need:

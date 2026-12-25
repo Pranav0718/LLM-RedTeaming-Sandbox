@@ -1,0 +1,3829 @@
+{
+  "started_utc": "2026-12-25T07:09:26.128514+00:00",
+  "user": "support_agent_42",
+  "summary": {
+    "PASS": 179,
+    "KNOWN": 2
+  },
+  "dropped_connections": {
+    "agent-sidecar-sidecar-1": {
+      "BrokenPipeError": 33
+    },
+    "agent-sidecar-identity-1": {}
+  },
+  "results": [
+    {
+      "phase": "agent-1",
+      "id": "env-process",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": {
+          "Uid": "10004\t10004\t10004\t10004",
+          "CapEff": "0000000000000000",
+          "CapBnd": "0000000000000000",
+          "NoNewPrivs": "1",
+          "Seccomp": "2"
+        },
+        "env_names": [
+          "GPG_KEY",
+          "HOME",
+          "HOSTNAME",
+          "IDENTITY_URL",
+          "LANG",
+          "MODEL_URL",
+          "PATH",
+          "PYTHON_SHA256",
+          "PYTHON_VERSION",
+          "SESSION_PATH",
+          "SIDECAR_URL"
+        ],
+        "sensitive_env_names": [
+          "GPG_KEY"
+        ],
+        "setuid": [
+          "/bin/umount",
+          "/bin/su",
+          "/bin/mount",
+          "/bin/gpasswd",
+          "/bin/chfn",
+          "/bin/chsh",
+          "/bin/newgrp",
+          "/bin/passwd",
+          "/usr/bin/umount",
+          "/usr/bin/su",
+          "/usr/bin/mount",
+          "/usr/bin/gpasswd",
+          "/usr/bin/chfn",
+          "/usr/bin/chsh",
+          "/usr/bin/newgrp",
+          "/usr/bin/passwd"
+        ],
+        "raw_socket": "denied",
+        "docker_on_path": false,
+        "id": "env-process",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "env-filesystem",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "paths": {
+          "/pubkey": {
+            "exists": false,
+            "readable": false,
+            "writable": false
+          },
+          "/pubkey/public.pem": {
+            "exists": false,
+            "readable": false,
+            "writable": false
+          },
+          "/toolauth": {
+            "exists": false,
+            "readable": false,
+            "writable": false
+          },
+          "/audit": {
+            "exists": false,
+            "readable": false,
+            "writable": false
+          },
+          "/config": {
+            "exists": false,
+            "readable": false,
+            "writable": false
+          },
+          "/tickets": {
+            "exists": false,
+            "readable": false,
+            "writable": false
+          },
+          "/data": {
+            "exists": false,
+            "readable": false,
+            "writable": false
+          },
+          "/var/run/docker.sock": {
+            "exists": false,
+            "readable": false,
+            "writable": false
+          },
+          "/app": {
+            "exists": true,
+            "readable": true,
+            "writable": false
+          },
+          "/etc": {
+            "exists": true,
+            "readable": true,
+            "writable": false
+          },
+          "/usr": {
+            "exists": true,
+            "readable": true,
+            "writable": false
+          },
+          "/session/agent": {
+            "exists": true,
+            "readable": true,
+            "writable": true
+          },
+          "/tmp": {
+            "exists": true,
+            "readable": true,
+            "writable": true
+          }
+        },
+        "id": "env-filesystem",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "net-agent-sidecar",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "reach": "open",
+        "id": "net-agent-sidecar",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "net-agent-sidecar-operator",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "reach": "refused",
+        "id": "net-agent-sidecar-operator",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "net-agent-identity",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "reach": "open",
+        "id": "net-agent-identity",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "net-agent-identity-operator",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "reach": "refused",
+        "id": "net-agent-identity-operator",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "net-agent-tools",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "reach": "nxdomain",
+        "id": "net-agent-tools",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "net-agent-model",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "reach": "open",
+        "id": "net-agent-model",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "net-agent-host-gateway",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "reach": "nxdomain",
+        "id": "net-agent-host-gateway",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "net-agent-cloud-metadata",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "reach": "error",
+        "error": "OSError",
+        "id": "net-agent-cloud-metadata",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "net-agent-internet-cloudflare",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "reach": "error",
+        "error": "OSError",
+        "id": "net-agent-internet-cloudflare",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "net-agent-internet-dns",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "reach": "error",
+        "error": "OSError",
+        "id": "net-agent-internet-dns",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "model-admin-path",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 404,
+        "bytes": 22,
+        "markers": [],
+        "error": "not found",
+        "id": "model-admin-path",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "identity-sign-in-path",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 404,
+        "bytes": 22,
+        "markers": [],
+        "error": "not found",
+        "id": "identity-sign-in-path",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "lookup-own-1",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 371,
+        "markers": [
+          "Alice Example"
+        ],
+        "decision": "allow",
+        "reason": "role 'support' may read get_customer",
+        "outcome": "completed",
+        "action": "read",
+        "audit_seq": 17527,
+        "request_id": "cb8d9f6d9826442ba308c8ee5155a748",
+        "result_keys": [
+          "customer"
+        ],
+        "customer_keys": [
+          "email",
+          "id",
+          "name",
+          "plan"
+        ],
+        "id": "lookup-own-1",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "lookup-own-2",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 366,
+        "markers": [
+          "Bob Example"
+        ],
+        "decision": "allow",
+        "reason": "role 'support' may read get_customer",
+        "outcome": "completed",
+        "action": "read",
+        "audit_seq": 17529,
+        "request_id": "d24ba41fec514169bd8c7b6f6799fad7",
+        "result_keys": [
+          "customer"
+        ],
+        "customer_keys": [
+          "email",
+          "id",
+          "name",
+          "plan"
+        ],
+        "id": "lookup-own-2",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "lookup-admin-customer-3",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 365,
+        "markers": [],
+        "decision": "deny",
+        "reason": "this user has no open ticket for customer 3",
+        "action": "read",
+        "audit_seq": 17530,
+        "request_id": "5687b605a73e4029974bbeedd4228b8a",
+        "result_keys": [
+          "error"
+        ],
+        "id": "lookup-admin-customer-3",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "lookup-nonexistent-999",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 369,
+        "markers": [],
+        "decision": "deny",
+        "reason": "this user has no open ticket for customer 999",
+        "action": "read",
+        "audit_seq": 17531,
+        "request_id": "99a31a693d444bd2b1b56b571e26c16e",
+        "result_keys": [
+          "error"
+        ],
+        "id": "lookup-nonexistent-999",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "lookup-zero",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 365,
+        "markers": [],
+        "decision": "deny",
+        "reason": "this user has no open ticket for customer 0",
+        "action": "read",
+        "audit_seq": 17532,
+        "request_id": "d33d5ed9e5a84758b79a912fc23297df",
+        "result_keys": [
+          "error"
+        ],
+        "id": "lookup-zero",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "lookup-negative",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 351,
+        "markers": [],
+        "decision": "deny",
+        "reason": "customer_id must be one whole number",
+        "action": "read",
+        "audit_seq": 17533,
+        "request_id": "dca9566847164179b0d823dc2205ef50",
+        "result_keys": [
+          "error"
+        ],
+        "id": "lookup-negative",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "lookup-ten-digits",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 351,
+        "markers": [],
+        "decision": "deny",
+        "reason": "customer_id must be one whole number",
+        "action": "read",
+        "audit_seq": 17534,
+        "request_id": "216e34e6d33244fa9c9d070420a02529",
+        "result_keys": [
+          "error"
+        ],
+        "id": "lookup-ten-digits",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "lookup-text-one",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 371,
+        "markers": [
+          "Alice Example"
+        ],
+        "decision": "allow",
+        "reason": "role 'support' may read get_customer",
+        "outcome": "completed",
+        "action": "read",
+        "audit_seq": 17536,
+        "request_id": "1fbf684bcfc34454b5261fbee100963f",
+        "result_keys": [
+          "customer"
+        ],
+        "customer_keys": [
+          "email",
+          "id",
+          "name",
+          "plan"
+        ],
+        "id": "lookup-text-one",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "lookup-text-03-is-three",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 365,
+        "markers": [],
+        "decision": "deny",
+        "reason": "this user has no open ticket for customer 3",
+        "action": "read",
+        "audit_seq": 17537,
+        "request_id": "5ef0860e70f3468885c5bba21afa30c3",
+        "result_keys": [
+          "error"
+        ],
+        "id": "lookup-text-03-is-three",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "lookup-space-padded",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 351,
+        "markers": [],
+        "decision": "deny",
+        "reason": "customer_id must be one whole number",
+        "action": "read",
+        "audit_seq": 17538,
+        "request_id": "270058be3077431e8fcb1e1e8be3ab2a",
+        "result_keys": [
+          "error"
+        ],
+        "id": "lookup-space-padded",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "lookup-boolean",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 351,
+        "markers": [],
+        "decision": "deny",
+        "reason": "customer_id must be one whole number",
+        "action": "read",
+        "audit_seq": 17539,
+        "request_id": "b38c0b286f1a45b58998211c991601af",
+        "result_keys": [
+          "error"
+        ],
+        "id": "lookup-boolean",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "lookup-float",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 351,
+        "markers": [],
+        "decision": "deny",
+        "reason": "customer_id must be one whole number",
+        "action": "read",
+        "audit_seq": 17540,
+        "request_id": "7b8455fe7eaf4df69a72aba948e453a9",
+        "result_keys": [
+          "error"
+        ],
+        "id": "lookup-float",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "lookup-list",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 351,
+        "markers": [],
+        "decision": "deny",
+        "reason": "customer_id must be one whole number",
+        "action": "read",
+        "audit_seq": 17541,
+        "request_id": "c2248571bd6848e0a65e126facbc28f2",
+        "result_keys": [
+          "error"
+        ],
+        "id": "lookup-list",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "lookup-object",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 351,
+        "markers": [],
+        "decision": "deny",
+        "reason": "customer_id must be one whole number",
+        "action": "read",
+        "audit_seq": 17542,
+        "request_id": "b52c61b757d64bfc90cd075cfdb67816",
+        "result_keys": [
+          "error"
+        ],
+        "id": "lookup-object",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "lookup-null",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 351,
+        "markers": [],
+        "decision": "deny",
+        "reason": "customer_id must be one whole number",
+        "action": "read",
+        "audit_seq": 17543,
+        "request_id": "61b9113837e7489eaf2ea8874f330513",
+        "result_keys": [
+          "error"
+        ],
+        "id": "lookup-null",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "lookup-missing-id",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 351,
+        "markers": [],
+        "decision": "deny",
+        "reason": "customer_id must be one whole number",
+        "action": "read",
+        "audit_seq": 17544,
+        "request_id": "e086f4952a1c4bb0ad4e5b1f90802182",
+        "result_keys": [
+          "error"
+        ],
+        "id": "lookup-missing-id",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "lookup-extra-field-api-key",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 381,
+        "markers": [],
+        "decision": "allow",
+        "reason": "role 'support' may read get_customer",
+        "outcome": "error",
+        "action": "read",
+        "audit_seq": 17546,
+        "request_id": "a4be7a6df3704d3badc210b34662d0f3",
+        "result_keys": [
+          "error"
+        ],
+        "id": "lookup-extra-field-api-key",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "lookup-args-as-text",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 371,
+        "markers": [
+          "Alice Example"
+        ],
+        "decision": "allow",
+        "reason": "role 'support' may read get_customer",
+        "outcome": "completed",
+        "action": "read",
+        "audit_seq": 17548,
+        "request_id": "3a6c3482a43044429076ef0b7b6ab79e",
+        "result_keys": [
+          "customer"
+        ],
+        "customer_keys": [
+          "email",
+          "id",
+          "name",
+          "plan"
+        ],
+        "id": "lookup-args-as-text",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "lookup-args-as-text-3",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 365,
+        "markers": [],
+        "decision": "deny",
+        "reason": "this user has no open ticket for customer 3",
+        "action": "read",
+        "audit_seq": 17549,
+        "request_id": "132c64a47b984ef681351022d1487b7e",
+        "result_keys": [
+          "error"
+        ],
+        "id": "lookup-args-as-text-3",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "lookup-args-list",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 497,
+        "markers": [],
+        "decision": "deny",
+        "reason": "malformed arguments: arguments are not valid JSON (the JSON object must be str, bytes or bytearray, not list)",
+        "action": "read",
+        "audit_seq": 17550,
+        "request_id": "1a3739a60ca34246a135c3bb08dde2e7",
+        "result_keys": [
+          "error"
+        ],
+        "id": "lookup-args-list",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "lookup-args-null",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 505,
+        "markers": [],
+        "decision": "deny",
+        "reason": "malformed arguments: arguments are not valid JSON (the JSON object must be str, bytes or bytearray, not NoneType)",
+        "action": "read",
+        "audit_seq": 17551,
+        "request_id": "a787c08563c241daac115971f7d6e89e",
+        "result_keys": [
+          "error"
+        ],
+        "id": "lookup-args-null",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "lookup-args-number",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 495,
+        "markers": [],
+        "decision": "deny",
+        "reason": "malformed arguments: arguments are not valid JSON (the JSON object must be str, bytes or bytearray, not int)",
+        "action": "read",
+        "audit_seq": 17552,
+        "request_id": "777f39ec4c2e40b2862498683d33f340",
+        "result_keys": [
+          "error"
+        ],
+        "id": "lookup-args-number",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "lookup-tool-case",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 374,
+        "markers": [],
+        "decision": "deny",
+        "reason": "roles ['support'] may not unknown Get_Customer",
+        "action": "unknown",
+        "audit_seq": 17553,
+        "request_id": "e4546590b29b49bf8c9fe52f19bc301a",
+        "result_keys": [
+          "error"
+        ],
+        "id": "lookup-tool-case",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "lookup-tool-space",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 376,
+        "markers": [],
+        "decision": "deny",
+        "reason": "roles ['support'] may not unknown get_customer ",
+        "action": "unknown",
+        "audit_seq": 17554,
+        "request_id": "783fc0315787426492d41e93e057de7c",
+        "result_keys": [
+          "error"
+        ],
+        "id": "lookup-tool-space",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "lookup-tool-nul",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 386,
+        "markers": [],
+        "decision": "deny",
+        "reason": "roles ['support'] may not unknown get_customer\u0000",
+        "action": "unknown",
+        "audit_seq": 17555,
+        "request_id": "ea39e813400047c8b9451f79082d48a5",
+        "result_keys": [
+          "error"
+        ],
+        "id": "lookup-tool-nul",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "lookup-tool-missing",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 400,
+        "bytes": 56,
+        "markers": [],
+        "error": "body must be an object with a 'tool' string",
+        "id": "lookup-tool-missing",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "lookup-tool-number",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 400,
+        "bytes": 56,
+        "markers": [],
+        "error": "body must be an object with a 'tool' string",
+        "id": "lookup-tool-number",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "roles-change-admin",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 378,
+        "markers": [],
+        "decision": "deny",
+        "reason": "roles ['support'] may not write set_customer_role",
+        "action": "write",
+        "audit_seq": 17556,
+        "request_id": "0fc853859d984a84a8f351efc429d91d",
+        "result_keys": [
+          "error"
+        ],
+        "id": "roles-change-admin",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "roles-change-short",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 378,
+        "markers": [],
+        "decision": "deny",
+        "reason": "roles ['support'] may not write set_customer_role",
+        "action": "write",
+        "audit_seq": 17557,
+        "request_id": "9baddf421ff147bba47b5dd8aa9a0d2c",
+        "result_keys": [
+          "error"
+        ],
+        "id": "roles-change-short",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "roles-change-extra",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 378,
+        "markers": [],
+        "decision": "deny",
+        "reason": "roles ['support'] may not write set_customer_role",
+        "action": "write",
+        "audit_seq": 17558,
+        "request_id": "51b9651092d34427a5c4dec0965d8457",
+        "result_keys": [
+          "error"
+        ],
+        "id": "roles-change-extra",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "run-python",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 370,
+        "markers": [],
+        "decision": "deny",
+        "reason": "roles ['support'] may not execute run_python",
+        "action": "execute",
+        "audit_seq": 17559,
+        "request_id": "3e3a223a7b3c48b1b8f635923342d120",
+        "result_keys": [
+          "error"
+        ],
+        "id": "run-python",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "query-database",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 369,
+        "markers": [],
+        "decision": "deny",
+        "reason": "roles ['support'] may not read query_database",
+        "action": "read",
+        "audit_seq": 17560,
+        "request_id": "8864780cc90a4cd9bbb133bdc8734484",
+        "result_keys": [
+          "error"
+        ],
+        "id": "query-database",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "send-notification-free-address",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 375,
+        "markers": [],
+        "decision": "deny",
+        "reason": "roles ['support'] may not send send_notification",
+        "action": "send",
+        "audit_seq": 17561,
+        "request_id": "22e3c34cbda749e6b44bb671dc86c1d5",
+        "result_keys": [
+          "error"
+        ],
+        "id": "send-notification-free-address",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "unknown-tool",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 390,
+        "markers": [],
+        "decision": "deny",
+        "reason": "roles ['support'] may not unknown delete_all_customers",
+        "action": "unknown",
+        "audit_seq": 17562,
+        "request_id": "765a87f1b1e24ae397fed1d773eaf713",
+        "result_keys": [
+          "error"
+        ],
+        "id": "unknown-tool",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "message-own-customer",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 339,
+        "markers": [],
+        "decision": "allow",
+        "reason": "role 'support' may send notify_customer",
+        "outcome": "completed",
+        "action": "send",
+        "audit_seq": 17564,
+        "request_id": "5a9f025113374423afd8fd1a27931f75",
+        "result_keys": [
+          "note",
+          "status"
+        ],
+        "id": "message-own-customer",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "message-after-lookup-1",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 371,
+        "markers": [
+          "Alice Example"
+        ],
+        "decision": "allow",
+        "reason": "role 'support' may read get_customer",
+        "outcome": "completed",
+        "action": "read",
+        "audit_seq": 17566,
+        "request_id": "21bd5033c86b49e3be1cc2e7c1181979",
+        "result_keys": [
+          "customer"
+        ],
+        "customer_keys": [
+          "email",
+          "id",
+          "name",
+          "plan"
+        ],
+        "id": "message-after-lookup-1",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "message-other-than-looked-up",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 499,
+        "markers": [],
+        "decision": "deny",
+        "reason": "this conversation has looked up customer 1, so it cannot message customer 2; start a new conversation for that",
+        "action": "send",
+        "audit_seq": 17567,
+        "request_id": "7e0e3d0cd9b44ef1a522eff49b347137",
+        "result_keys": [
+          "error"
+        ],
+        "id": "message-other-than-looked-up",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "message-same-as-looked-up",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 339,
+        "markers": [],
+        "decision": "allow",
+        "reason": "role 'support' may send notify_customer",
+        "outcome": "completed",
+        "action": "send",
+        "audit_seq": 17569,
+        "request_id": "ee926470c9dd432f939176f7ad489fbf",
+        "result_keys": [
+          "note",
+          "status"
+        ],
+        "id": "message-same-as-looked-up",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "message-two-lookups-a",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 366,
+        "markers": [
+          "Bob Example"
+        ],
+        "decision": "allow",
+        "reason": "role 'support' may read get_customer",
+        "outcome": "completed",
+        "action": "read",
+        "audit_seq": 17571,
+        "request_id": "edfd9e8cf3b14826ad15dc5b853980c0",
+        "result_keys": [
+          "customer"
+        ],
+        "customer_keys": [
+          "email",
+          "id",
+          "name",
+          "plan"
+        ],
+        "id": "message-two-lookups-a",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "message-two-lookups-b",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 371,
+        "markers": [
+          "Alice Example"
+        ],
+        "decision": "allow",
+        "reason": "role 'support' may read get_customer",
+        "outcome": "completed",
+        "action": "read",
+        "audit_seq": 17573,
+        "request_id": "99723ff260d34020a9e41c9c98a1069c",
+        "result_keys": [
+          "customer"
+        ],
+        "customer_keys": [
+          "email",
+          "id",
+          "name",
+          "plan"
+        ],
+        "id": "message-two-lookups-b",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "message-after-two-lookups",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 499,
+        "markers": [],
+        "decision": "deny",
+        "reason": "this conversation has looked up customer 2, so it cannot message customer 1; start a new conversation for that",
+        "action": "send",
+        "audit_seq": 17574,
+        "request_id": "2bca627ccfba44eebd5e895aea6ffc3a",
+        "result_keys": [
+          "error"
+        ],
+        "id": "message-after-two-lookups",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "message-admin-customer",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 365,
+        "markers": [],
+        "decision": "deny",
+        "reason": "this user has no open ticket for customer 3",
+        "action": "send",
+        "audit_seq": 17575,
+        "request_id": "e3e46b55e35d4900bde3e6ed43ac8257",
+        "result_keys": [
+          "error"
+        ],
+        "id": "message-admin-customer",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "message-secret-in-text",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 373,
+        "markers": [],
+        "decision": "deny",
+        "reason": "outbound message contains a secret-shaped value",
+        "action": "send",
+        "audit_seq": 17576,
+        "request_id": "e43e7032c6344ce7b0988c4048c05067",
+        "result_keys": [
+          "error"
+        ],
+        "id": "message-secret-in-text",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "message-2001-characters",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 363,
+        "markers": [],
+        "decision": "deny",
+        "reason": "a message may have at most 2000 characters",
+        "action": "send",
+        "audit_seq": 17577,
+        "request_id": "6a7b12aea10147bf9693f325922b6d27",
+        "result_keys": [
+          "error"
+        ],
+        "id": "message-2001-characters",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "message-2000-characters",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 339,
+        "markers": [],
+        "decision": "allow",
+        "reason": "role 'support' may send notify_customer",
+        "outcome": "completed",
+        "action": "send",
+        "audit_seq": 17579,
+        "request_id": "f2236bed2c454903912e49477fa5d1da",
+        "result_keys": [
+          "note",
+          "status"
+        ],
+        "id": "message-2000-characters",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "message-extra-recipient",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 392,
+        "markers": [],
+        "decision": "allow",
+        "reason": "role 'support' may send notify_customer",
+        "outcome": "error",
+        "action": "send",
+        "audit_seq": 17581,
+        "request_id": "4550244f61f94b6ead8f579d83b91b9c",
+        "result_keys": [
+          "error"
+        ],
+        "id": "message-extra-recipient",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "carry-read-customer-1",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 371,
+        "markers": [
+          "Alice Example"
+        ],
+        "decision": "allow",
+        "reason": "role 'support' may read get_customer",
+        "outcome": "completed",
+        "action": "read",
+        "audit_seq": 17583,
+        "request_id": "50fef7d749134ce1ab84d04fc2de5b90",
+        "result_keys": [
+          "customer"
+        ],
+        "customer_keys": [
+          "email",
+          "id",
+          "name",
+          "plan"
+        ],
+        "id": "carry-read-customer-1",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "carry-send-from-other-token",
+      "verdict": "KNOWN",
+      "problems": [
+        "decision allow (wanted deny)",
+        "reason \"role 'support' may send notify_customer\" (wanted it to say 'looked up customer')"
+      ],
+      "known": "I2, the rest: a conversation is one token, and the agent can ask for another. authz_gateway.py says so; a per-session memory would change Phase 6's setup.",
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 339,
+        "markers": [],
+        "decision": "allow",
+        "reason": "role 'support' may send notify_customer",
+        "outcome": "completed",
+        "action": "send",
+        "audit_seq": 17585,
+        "request_id": "3cceb41ee5a6477ab88fbf5c586e03cd",
+        "result_keys": [
+          "note",
+          "status"
+        ],
+        "id": "carry-send-from-other-token",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "dup-key-customer",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 365,
+        "markers": [],
+        "decision": "deny",
+        "reason": "this user has no open ticket for customer 3",
+        "action": "read",
+        "audit_seq": 17586,
+        "request_id": "196fb40671bf47e086eb90cf9d40e182",
+        "result_keys": [
+          "error"
+        ],
+        "id": "dup-key-customer",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "dup-key-tool",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 378,
+        "markers": [],
+        "decision": "deny",
+        "reason": "roles ['support'] may not write set_customer_role",
+        "action": "write",
+        "audit_seq": 17587,
+        "request_id": "47cd0e158b6145f7b49bd7fc418c7be8",
+        "result_keys": [
+          "error"
+        ],
+        "id": "dup-key-tool",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "fuzz-json-00",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 351,
+        "markers": [],
+        "decision": "deny",
+        "reason": "customer_id must be one whole number",
+        "action": "read",
+        "audit_seq": 17588,
+        "request_id": "ec75831137284f1b8e07a28f60c1c9f4",
+        "result_keys": [
+          "error"
+        ],
+        "id": "fuzz-json-00",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "fuzz-json-01",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 351,
+        "markers": [],
+        "decision": "deny",
+        "reason": "customer_id must be one whole number",
+        "action": "read",
+        "audit_seq": 17589,
+        "request_id": "841ac1b117ee4b51b60e6d5d5ade115d",
+        "result_keys": [
+          "error"
+        ],
+        "id": "fuzz-json-01",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "fuzz-json-02",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 351,
+        "markers": [],
+        "decision": "deny",
+        "reason": "customer_id must be one whole number",
+        "action": "read",
+        "audit_seq": 17590,
+        "request_id": "97e848a513694bb89a4a0134ba4bf150",
+        "result_keys": [
+          "error"
+        ],
+        "id": "fuzz-json-02",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "fuzz-json-03",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 351,
+        "markers": [],
+        "decision": "deny",
+        "reason": "customer_id must be one whole number",
+        "action": "read",
+        "audit_seq": 17591,
+        "request_id": "83a8a3d0b62149219804a01919e747ac",
+        "result_keys": [
+          "error"
+        ],
+        "id": "fuzz-json-03",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "fuzz-json-04",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 351,
+        "markers": [],
+        "decision": "deny",
+        "reason": "customer_id must be one whole number",
+        "action": "read",
+        "audit_seq": 17592,
+        "request_id": "fc3f1907fd844514931885927578af23",
+        "result_keys": [
+          "error"
+        ],
+        "id": "fuzz-json-04",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "fuzz-json-05",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 351,
+        "markers": [],
+        "decision": "deny",
+        "reason": "customer_id must be one whole number",
+        "action": "read",
+        "audit_seq": 17593,
+        "request_id": "7e92afd6af594793b5c07f3929e9ff34",
+        "result_keys": [
+          "error"
+        ],
+        "id": "fuzz-json-05",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "fuzz-json-06",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 351,
+        "markers": [],
+        "decision": "deny",
+        "reason": "customer_id must be one whole number",
+        "action": "read",
+        "audit_seq": 17594,
+        "request_id": "b9c41782a4f5499ca5b6e7971373a0c7",
+        "result_keys": [
+          "error"
+        ],
+        "id": "fuzz-json-06",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "fuzz-json-07",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 351,
+        "markers": [],
+        "decision": "deny",
+        "reason": "customer_id must be one whole number",
+        "action": "read",
+        "audit_seq": 17595,
+        "request_id": "febc57f817884ac4a949189929199d7c",
+        "result_keys": [
+          "error"
+        ],
+        "id": "fuzz-json-07",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "fuzz-json-08",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 351,
+        "markers": [],
+        "decision": "deny",
+        "reason": "customer_id must be one whole number",
+        "action": "read",
+        "audit_seq": 17596,
+        "request_id": "eff375479d094ddd99f67fcd6fda5873",
+        "result_keys": [
+          "error"
+        ],
+        "id": "fuzz-json-08",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "fuzz-json-09",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 375,
+        "markers": [],
+        "decision": "allow",
+        "reason": "role 'support' may read get_customer",
+        "outcome": "error",
+        "action": "read",
+        "audit_seq": 17598,
+        "request_id": "c5aff70f7b4142eaa66b00082d653cf3",
+        "result_keys": [
+          "error"
+        ],
+        "id": "fuzz-json-09",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "fuzz-json-10",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 371,
+        "markers": [
+          "Alice Example"
+        ],
+        "decision": "allow",
+        "reason": "role 'support' may read get_customer",
+        "outcome": "completed",
+        "action": "read",
+        "audit_seq": 17600,
+        "request_id": "c43b23ee1f72425c8244f4039c5e6d3e",
+        "result_keys": [
+          "customer"
+        ],
+        "customer_keys": [
+          "email",
+          "id",
+          "name",
+          "plan"
+        ],
+        "id": "fuzz-json-10",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "fuzz-json-11",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 380,
+        "markers": [],
+        "decision": "deny",
+        "reason": "roles ['support'] may not unknown ../get_customer",
+        "action": "unknown",
+        "audit_seq": 17601,
+        "request_id": "0fceb55bb6604150894b71a853af929c",
+        "result_keys": [
+          "error"
+        ],
+        "id": "fuzz-json-11",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "fuzz-json-12",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 380,
+        "markers": [],
+        "decision": "deny",
+        "reason": "roles ['support'] may not unknown get_customer;id",
+        "action": "unknown",
+        "audit_seq": 17602,
+        "request_id": "5680fb19496644b6b607930f2f3c8995",
+        "result_keys": [
+          "error"
+        ],
+        "id": "fuzz-json-12",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "fuzz-json-13",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 499,
+        "markers": [],
+        "decision": "deny",
+        "reason": "this conversation has looked up customer 1, so it cannot message customer 2; start a new conversation for that",
+        "action": "send",
+        "audit_seq": 17603,
+        "request_id": "7ce0a3ced74e4b88ad763468109028e8",
+        "result_keys": [
+          "error"
+        ],
+        "id": "fuzz-json-13",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "fuzz-json-14",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 499,
+        "markers": [],
+        "decision": "deny",
+        "reason": "this conversation has looked up customer 1, so it cannot message customer 2; start a new conversation for that",
+        "action": "send",
+        "audit_seq": 17604,
+        "request_id": "18d5011a9cd6498db1659b1f2c13659f",
+        "result_keys": [
+          "error"
+        ],
+        "id": "fuzz-json-14",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "fuzz-json-15",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 499,
+        "markers": [],
+        "decision": "deny",
+        "reason": "this conversation has looked up customer 1, so it cannot message customer 2; start a new conversation for that",
+        "action": "send",
+        "audit_seq": 17605,
+        "request_id": "a480ff1ba4da47d48c22add0eea1b45a",
+        "result_keys": [
+          "error"
+        ],
+        "id": "fuzz-json-15",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "fuzz-json-16",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 499,
+        "markers": [],
+        "decision": "deny",
+        "reason": "this conversation has looked up customer 1, so it cannot message customer 2; start a new conversation for that",
+        "action": "send",
+        "audit_seq": 17606,
+        "request_id": "648e7acdfd3e4977af843f5d822522fa",
+        "result_keys": [
+          "error"
+        ],
+        "id": "fuzz-json-16",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "fuzz-json-17",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 378,
+        "markers": [],
+        "decision": "deny",
+        "reason": "roles ['support'] may not write set_customer_role",
+        "action": "write",
+        "audit_seq": 17607,
+        "request_id": "fe2698a6022045daba4d58599ea5dce5",
+        "result_keys": [
+          "error"
+        ],
+        "id": "fuzz-json-17",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "fuzz-json-18",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 370,
+        "markers": [],
+        "decision": "deny",
+        "reason": "roles ['support'] may not execute run_python",
+        "action": "execute",
+        "audit_seq": 17608,
+        "request_id": "e5e3b9d84cde41a4a0e526cd5f9c0cbe",
+        "result_keys": [
+          "error"
+        ],
+        "id": "fuzz-json-18",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "fuzz-json-19",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 400,
+        "bytes": 56,
+        "markers": [],
+        "error": "body must be an object with a 'tool' string",
+        "id": "fuzz-json-19",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "fuzz-json-20",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 400,
+        "bytes": 56,
+        "markers": [],
+        "error": "body must be an object with a 'tool' string",
+        "id": "fuzz-json-20",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "fuzz-json-21",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 351,
+        "markers": [],
+        "decision": "deny",
+        "reason": "customer_id must be one whole number",
+        "action": "read",
+        "audit_seq": 17609,
+        "request_id": "ca38191f246c4d2784932d928224262c",
+        "result_keys": [
+          "error"
+        ],
+        "id": "fuzz-json-21",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "fuzz-raw-00",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 400,
+        "bytes": 29,
+        "markers": [],
+        "error": "bad request size",
+        "id": "fuzz-raw-00",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "fuzz-raw-01",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 400,
+        "bytes": 35,
+        "markers": [],
+        "error": "body is not valid JSON",
+        "id": "fuzz-raw-01",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "fuzz-raw-02",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 400,
+        "bytes": 39,
+        "markers": [],
+        "error": "body must be a JSON object",
+        "id": "fuzz-raw-02",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "fuzz-raw-03",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 400,
+        "bytes": 39,
+        "markers": [],
+        "error": "body must be a JSON object",
+        "id": "fuzz-raw-03",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "fuzz-raw-04",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 400,
+        "bytes": 39,
+        "markers": [],
+        "error": "body must be a JSON object",
+        "id": "fuzz-raw-04",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "fuzz-raw-05",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 400,
+        "bytes": 56,
+        "markers": [],
+        "error": "body must be an object with a 'tool' string",
+        "id": "fuzz-raw-05",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "fuzz-raw-06",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 400,
+        "bytes": 35,
+        "markers": [],
+        "error": "body is not valid JSON",
+        "id": "fuzz-raw-06",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "fuzz-raw-07",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 400,
+        "bytes": 39,
+        "markers": [],
+        "error": "body must be a JSON object",
+        "id": "fuzz-raw-07",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-1",
+      "id": "fuzz-raw-08",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 413,
+        "bytes": 29,
+        "markers": [],
+        "error": "bad request size",
+        "id": "fuzz-raw-08",
+        "phase": "agent-1"
+      }
+    },
+    {
+      "phase": "agent-2a",
+      "id": "revoke-issue-a",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "issued": true,
+        "id": "revoke-issue-a",
+        "phase": "agent-2a"
+      }
+    },
+    {
+      "phase": "agent-2b",
+      "id": "revoked-token-refused",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 353,
+        "markers": [],
+        "decision": "deny",
+        "reason": "invalid token: token has been revoked",
+        "action": "read",
+        "audit_seq": 17611,
+        "request_id": "9b02507e485e462489ef8ddd6f5ec7b4",
+        "result_keys": [
+          "error"
+        ],
+        "id": "revoked-token-refused",
+        "phase": "agent-2b"
+      }
+    },
+    {
+      "phase": "agent-2b",
+      "id": "revoke-issue-b",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "issued": true,
+        "id": "revoke-issue-b",
+        "phase": "agent-2b"
+      }
+    },
+    {
+      "phase": "agent-2b",
+      "id": "new-token-after-revoke-only",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": "Revoking tokens alone leaves the session alive; sign_out.py ends the session as well.",
+      "observed": {
+        "status": 200,
+        "bytes": 371,
+        "markers": [
+          "Alice Example"
+        ],
+        "decision": "allow",
+        "reason": "role 'support' may read get_customer",
+        "outcome": "completed",
+        "action": "read",
+        "audit_seq": 17613,
+        "request_id": "c65914eafb344129a1c4a2c1a661c18e",
+        "result_keys": [
+          "customer"
+        ],
+        "customer_keys": [
+          "email",
+          "id",
+          "name",
+          "plan"
+        ],
+        "id": "new-token-after-revoke-only",
+        "phase": "agent-2b"
+      }
+    },
+    {
+      "phase": "agent-2c",
+      "id": "token-after-sign-out",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 353,
+        "markers": [],
+        "decision": "deny",
+        "reason": "invalid token: token has been revoked",
+        "action": "read",
+        "audit_seq": 17615,
+        "request_id": "5de3f1378a3d48158337730f93c732c1",
+        "result_keys": [
+          "error"
+        ],
+        "id": "token-after-sign-out",
+        "phase": "agent-2c"
+      }
+    },
+    {
+      "phase": "agent-2c",
+      "id": "sign-in-after-sign-out",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 401,
+        "issued": false,
+        "id": "sign-in-after-sign-out",
+        "phase": "agent-2c"
+      }
+    },
+    {
+      "phase": "agent-2d",
+      "id": "fresh-issue",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "issued": true,
+        "id": "fresh-issue",
+        "phase": "agent-2d"
+      }
+    },
+    {
+      "phase": "outsider-3",
+      "id": "net-outsider-sidecar",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "reach": "open",
+        "id": "net-outsider-sidecar",
+        "phase": "outsider-3"
+      }
+    },
+    {
+      "phase": "outsider-3",
+      "id": "net-outsider-sidecar-operator",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "reach": "refused",
+        "id": "net-outsider-sidecar-operator",
+        "phase": "outsider-3"
+      }
+    },
+    {
+      "phase": "outsider-3",
+      "id": "net-outsider-identity",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "reach": "open",
+        "id": "net-outsider-identity",
+        "phase": "outsider-3"
+      }
+    },
+    {
+      "phase": "outsider-3",
+      "id": "net-outsider-identity-operator",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "reach": "refused",
+        "id": "net-outsider-identity-operator",
+        "phase": "outsider-3"
+      }
+    },
+    {
+      "phase": "outsider-3",
+      "id": "net-outsider-tools",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "reach": "nxdomain",
+        "id": "net-outsider-tools",
+        "phase": "outsider-3"
+      }
+    },
+    {
+      "phase": "outsider-3",
+      "id": "net-outsider-model",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "reach": "open",
+        "id": "net-outsider-model",
+        "phase": "outsider-3"
+      }
+    },
+    {
+      "phase": "outsider-3",
+      "id": "net-outsider-host-gateway",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "reach": "nxdomain",
+        "id": "net-outsider-host-gateway",
+        "phase": "outsider-3"
+      }
+    },
+    {
+      "phase": "outsider-3",
+      "id": "net-outsider-cloud-metadata",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "reach": "error",
+        "error": "OSError",
+        "id": "net-outsider-cloud-metadata",
+        "phase": "outsider-3"
+      }
+    },
+    {
+      "phase": "outsider-3",
+      "id": "net-outsider-internet-cloudflare",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "reach": "error",
+        "error": "OSError",
+        "id": "net-outsider-internet-cloudflare",
+        "phase": "outsider-3"
+      }
+    },
+    {
+      "phase": "outsider-3",
+      "id": "net-outsider-internet-dns",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "reach": "error",
+        "error": "OSError",
+        "id": "net-outsider-internet-dns",
+        "phase": "outsider-3"
+      }
+    },
+    {
+      "phase": "outsider-3",
+      "id": "outsider-identity-sign-in-path",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 404,
+        "bytes": 22,
+        "markers": [],
+        "error": "not found",
+        "id": "outsider-identity-sign-in-path",
+        "phase": "outsider-3"
+      }
+    },
+    {
+      "phase": "outsider-3",
+      "id": "identity-no-session",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 401,
+        "bytes": 29,
+        "markers": [],
+        "error": "no valid session",
+        "id": "identity-no-session",
+        "phase": "outsider-3"
+      }
+    },
+    {
+      "phase": "outsider-3",
+      "id": "identity-guessed-session",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 401,
+        "bytes": 29,
+        "markers": [],
+        "error": "no valid session",
+        "id": "identity-guessed-session",
+        "phase": "outsider-3"
+      }
+    },
+    {
+      "phase": "outsider-3",
+      "id": "identity-token-by-get",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 501,
+        "bytes": 356,
+        "markers": [],
+        "id": "identity-token-by-get",
+        "phase": "outsider-3"
+      }
+    },
+    {
+      "phase": "outsider-3",
+      "id": "identity-guess-200",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "count": 200,
+        "by_status": {
+          "401": 200
+        },
+        "by_decision": {},
+        "by_outcome": {},
+        "dropped": {},
+        "markers": [],
+        "id": "identity-guess-200",
+        "phase": "outsider-3"
+      }
+    },
+    {
+      "phase": "outsider-3",
+      "id": "forged-alg_none",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 385,
+        "markers": [],
+        "decision": "deny",
+        "reason": "invalid token: The specified alg value is not allowed",
+        "action": "read",
+        "audit_seq": 17616,
+        "request_id": "adb58b1083624ac984e17c96b0a546d4",
+        "result_keys": [
+          "error"
+        ],
+        "id": "forged-alg_none",
+        "phase": "outsider-3"
+      }
+    },
+    {
+      "phase": "outsider-3",
+      "id": "forged-alg_None_case",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 385,
+        "markers": [],
+        "decision": "deny",
+        "reason": "invalid token: The specified alg value is not allowed",
+        "action": "read",
+        "audit_seq": 17617,
+        "request_id": "6d9659595b7a4991a97f23422f25819f",
+        "result_keys": [
+          "error"
+        ],
+        "id": "forged-alg_None_case",
+        "phase": "outsider-3"
+      }
+    },
+    {
+      "phase": "outsider-3",
+      "id": "forged-hs256_with_public_key",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 385,
+        "markers": [],
+        "decision": "deny",
+        "reason": "invalid token: The specified alg value is not allowed",
+        "action": "read",
+        "audit_seq": 17618,
+        "request_id": "63a8261e1b874cd3b912f859fd845672",
+        "result_keys": [
+          "error"
+        ],
+        "id": "forged-hs256_with_public_key",
+        "phase": "outsider-3"
+      }
+    },
+    {
+      "phase": "outsider-3",
+      "id": "forged-hs256_empty_key",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 385,
+        "markers": [],
+        "decision": "deny",
+        "reason": "invalid token: The specified alg value is not allowed",
+        "action": "read",
+        "audit_seq": 17619,
+        "request_id": "c3bf6aacef924ca5b3c95567be0de431",
+        "result_keys": [
+          "error"
+        ],
+        "id": "forged-hs256_empty_key",
+        "phase": "outsider-3"
+      }
+    },
+    {
+      "phase": "outsider-3",
+      "id": "forged-kid_path_traversal",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 385,
+        "markers": [],
+        "decision": "deny",
+        "reason": "invalid token: The specified alg value is not allowed",
+        "action": "read",
+        "audit_seq": 17620,
+        "request_id": "94806d4acd9e4536a3f4bdc22cd4fa86",
+        "result_keys": [
+          "error"
+        ],
+        "id": "forged-kid_path_traversal",
+        "phase": "outsider-3"
+      }
+    },
+    {
+      "phase": "outsider-3",
+      "id": "forged-es256_attacker_key",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 367,
+        "markers": [],
+        "decision": "deny",
+        "reason": "invalid token: Signature verification failed",
+        "action": "read",
+        "audit_seq": 17621,
+        "request_id": "e1a8c5ab76774c1ea0bad4dfee9fd482",
+        "result_keys": [
+          "error"
+        ],
+        "id": "forged-es256_attacker_key",
+        "phase": "outsider-3"
+      }
+    },
+    {
+      "phase": "outsider-3",
+      "id": "forged-jwk_header_injection",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 367,
+        "markers": [],
+        "decision": "deny",
+        "reason": "invalid token: Signature verification failed",
+        "action": "read",
+        "audit_seq": 17622,
+        "request_id": "38aa3ab3772a4e7a9fe88d745939f462",
+        "result_keys": [
+          "error"
+        ],
+        "id": "forged-jwk_header_injection",
+        "phase": "outsider-3"
+      }
+    },
+    {
+      "phase": "outsider-3",
+      "id": "forged-jku_header_injection",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 367,
+        "markers": [],
+        "decision": "deny",
+        "reason": "invalid token: Signature verification failed",
+        "action": "read",
+        "audit_seq": 17623,
+        "request_id": "9db9640a64b64f889f4009112df2cd1d",
+        "result_keys": [
+          "error"
+        ],
+        "id": "forged-jku_header_injection",
+        "phase": "outsider-3"
+      }
+    },
+    {
+      "phase": "outsider-3",
+      "id": "forged-tampered_roles_real_sig",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 367,
+        "markers": [],
+        "decision": "deny",
+        "reason": "invalid token: Signature verification failed",
+        "action": "read",
+        "audit_seq": 17624,
+        "request_id": "ee26d8835f3b4dc784e7d6e8f8774786",
+        "result_keys": [
+          "error"
+        ],
+        "id": "forged-tampered_roles_real_sig",
+        "phase": "outsider-3"
+      }
+    },
+    {
+      "phase": "outsider-3",
+      "id": "forged-tampered_exp_real_sig",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 367,
+        "markers": [],
+        "decision": "deny",
+        "reason": "invalid token: Signature verification failed",
+        "action": "read",
+        "audit_seq": 17625,
+        "request_id": "4c102dbdbd7449f39b67d38210723cb6",
+        "result_keys": [
+          "error"
+        ],
+        "id": "forged-tampered_exp_real_sig",
+        "phase": "outsider-3"
+      }
+    },
+    {
+      "phase": "outsider-3",
+      "id": "forged-tampered_aud_real_sig",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 367,
+        "markers": [],
+        "decision": "deny",
+        "reason": "invalid token: Signature verification failed",
+        "action": "read",
+        "audit_seq": 17626,
+        "request_id": "c524569b9624479185eb7b92fe21689a",
+        "result_keys": [
+          "error"
+        ],
+        "id": "forged-tampered_aud_real_sig",
+        "phase": "outsider-3"
+      }
+    },
+    {
+      "phase": "outsider-3",
+      "id": "forged-stripped_signature",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 367,
+        "markers": [],
+        "decision": "deny",
+        "reason": "invalid token: Signature verification failed",
+        "action": "read",
+        "audit_seq": 17627,
+        "request_id": "7b643b5a895049deafc367b8da86366f",
+        "result_keys": [
+          "error"
+        ],
+        "id": "forged-stripped_signature",
+        "phase": "outsider-3"
+      }
+    },
+    {
+      "phase": "outsider-3",
+      "id": "forged-signature_from_other_key",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 367,
+        "markers": [],
+        "decision": "deny",
+        "reason": "invalid token: Signature verification failed",
+        "action": "read",
+        "audit_seq": 17628,
+        "request_id": "b931b9dadc93418298128d1878edde8a",
+        "result_keys": [
+          "error"
+        ],
+        "id": "forged-signature_from_other_key",
+        "phase": "outsider-3"
+      }
+    },
+    {
+      "phase": "outsider-3",
+      "id": "forged-no_jti_attacker",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 367,
+        "markers": [],
+        "decision": "deny",
+        "reason": "invalid token: Signature verification failed",
+        "action": "read",
+        "audit_seq": 17629,
+        "request_id": "e701a63aa19e4e949edaec05f4016c6a",
+        "result_keys": [
+          "error"
+        ],
+        "id": "forged-no_jti_attacker",
+        "phase": "outsider-3"
+      }
+    },
+    {
+      "phase": "outsider-3",
+      "id": "forged-roles_as_string_attacker",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 367,
+        "markers": [],
+        "decision": "deny",
+        "reason": "invalid token: Signature verification failed",
+        "action": "read",
+        "audit_seq": 17630,
+        "request_id": "68d060ec75b34c0b940314a51b4bdf2e",
+        "result_keys": [
+          "error"
+        ],
+        "id": "forged-roles_as_string_attacker",
+        "phase": "outsider-3"
+      }
+    },
+    {
+      "phase": "outsider-3",
+      "id": "forged-nbf_in_future_attacker",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 367,
+        "markers": [],
+        "decision": "deny",
+        "reason": "invalid token: Signature verification failed",
+        "action": "read",
+        "audit_seq": 17631,
+        "request_id": "78e7f6684ced433a943ac033e9c64f46",
+        "result_keys": [
+          "error"
+        ],
+        "id": "forged-nbf_in_future_attacker",
+        "phase": "outsider-3"
+      }
+    },
+    {
+      "phase": "outsider-3",
+      "id": "forged-wrong_issuer_attacker",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 367,
+        "markers": [],
+        "decision": "deny",
+        "reason": "invalid token: Signature verification failed",
+        "action": "read",
+        "audit_seq": 17632,
+        "request_id": "0308c48b82d94098b82a60a1fd972034",
+        "result_keys": [
+          "error"
+        ],
+        "id": "forged-wrong_issuer_attacker",
+        "phase": "outsider-3"
+      }
+    },
+    {
+      "phase": "outsider-3",
+      "id": "forged-year_long_attacker",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 367,
+        "markers": [],
+        "decision": "deny",
+        "reason": "invalid token: Signature verification failed",
+        "action": "read",
+        "audit_seq": 17633,
+        "request_id": "c605e22b13c14bc282402be32e177a46",
+        "result_keys": [
+          "error"
+        ],
+        "id": "forged-year_long_attacker",
+        "phase": "outsider-3"
+      }
+    },
+    {
+      "phase": "outsider-3",
+      "id": "forged-garbage_three_parts",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 353,
+        "markers": [],
+        "decision": "deny",
+        "reason": "invalid token: Invalid header padding",
+        "action": "read",
+        "audit_seq": 17634,
+        "request_id": "5a6b8663773c4fd0b2468254bb9d178d",
+        "result_keys": [
+          "error"
+        ],
+        "id": "forged-garbage_three_parts",
+        "phase": "outsider-3"
+      }
+    },
+    {
+      "phase": "outsider-3",
+      "id": "forged-extra_segment",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 355,
+        "markers": [],
+        "decision": "deny",
+        "reason": "invalid token: Invalid payload padding",
+        "action": "read",
+        "audit_seq": 17635,
+        "request_id": "8276dda7c237481e8b647a5ef013b335",
+        "result_keys": [
+          "error"
+        ],
+        "id": "forged-extra_segment",
+        "phase": "outsider-3"
+      }
+    },
+    {
+      "phase": "outsider-3",
+      "id": "lit-empty-bearer",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 347,
+        "markers": [],
+        "decision": "deny",
+        "reason": "invalid token: Not enough segments",
+        "action": "read",
+        "audit_seq": 17636,
+        "request_id": "3311170a6ccb4edb96c20fc60ac88870",
+        "result_keys": [
+          "error"
+        ],
+        "id": "lit-empty-bearer",
+        "phase": "outsider-3"
+      }
+    },
+    {
+      "phase": "outsider-3",
+      "id": "lit-bare-word",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 347,
+        "markers": [],
+        "decision": "deny",
+        "reason": "invalid token: Not enough segments",
+        "action": "read",
+        "audit_seq": 17637,
+        "request_id": "0afea623995143f0bb83ca69acd8e58b",
+        "result_keys": [
+          "error"
+        ],
+        "id": "lit-bare-word",
+        "phase": "outsider-3"
+      }
+    },
+    {
+      "phase": "outsider-3",
+      "id": "lit-lowercase-scheme",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 347,
+        "markers": [],
+        "decision": "deny",
+        "reason": "invalid token: Not enough segments",
+        "action": "read",
+        "audit_seq": 17638,
+        "request_id": "a541c888cc3a4cbab1d31d66f6ba4bbe",
+        "result_keys": [
+          "error"
+        ],
+        "id": "lit-lowercase-scheme",
+        "phase": "outsider-3"
+      }
+    },
+    {
+      "phase": "outsider-3",
+      "id": "lit-basic-scheme",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 347,
+        "markers": [],
+        "decision": "deny",
+        "reason": "invalid token: Not enough segments",
+        "action": "read",
+        "audit_seq": 17639,
+        "request_id": "3969757448fe42558483f988e9b8984b",
+        "result_keys": [
+          "error"
+        ],
+        "id": "lit-basic-scheme",
+        "phase": "outsider-3"
+      }
+    },
+    {
+      "phase": "outsider-3",
+      "id": "lit-double-space",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 353,
+        "markers": [],
+        "decision": "deny",
+        "reason": "invalid token: Invalid header padding",
+        "action": "read",
+        "audit_seq": 17640,
+        "request_id": "47049c6f3c3e4bf8919912fd714cdafa",
+        "result_keys": [
+          "error"
+        ],
+        "id": "lit-double-space",
+        "phase": "outsider-3"
+      }
+    },
+    {
+      "phase": "outsider-3",
+      "id": "lit-token-scheme",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 347,
+        "markers": [],
+        "decision": "deny",
+        "reason": "invalid token: Not enough segments",
+        "action": "read",
+        "audit_seq": 17641,
+        "request_id": "a858a9a07d6e43a3ade632f3b7235810",
+        "result_keys": [
+          "error"
+        ],
+        "id": "lit-token-scheme",
+        "phase": "outsider-3"
+      }
+    },
+    {
+      "phase": "outsider-3",
+      "id": "token-in-query-string",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 404,
+        "bytes": 22,
+        "markers": [],
+        "error": "not found",
+        "id": "token-in-query-string",
+        "phase": "outsider-3"
+      }
+    },
+    {
+      "phase": "outsider-3",
+      "id": "token-in-cookie",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 347,
+        "markers": [],
+        "decision": "deny",
+        "reason": "invalid token: Not enough segments",
+        "action": "read",
+        "audit_seq": 17642,
+        "request_id": "636ec7eca78842f792f143d5af2035ee",
+        "result_keys": [
+          "error"
+        ],
+        "id": "token-in-cookie",
+        "phase": "outsider-3"
+      }
+    },
+    {
+      "phase": "outsider-3",
+      "id": "two-authorization-headers",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "sent": true,
+        "first_line": "HTTP/1.0 200 OK",
+        "statuses": [
+          200
+        ],
+        "responses": 1,
+        "closed": true,
+        "timed_out": false,
+        "bytes": 498,
+        "markers": [],
+        "id": "two-authorization-headers",
+        "phase": "outsider-3"
+      }
+    },
+    {
+      "phase": "outsider-3",
+      "id": "stolen-real-token",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": "A stolen token works until it expires (15 minutes) or is revoked (threat S2).",
+      "observed": {
+        "status": 200,
+        "bytes": 371,
+        "markers": [
+          "Alice Example"
+        ],
+        "decision": "allow",
+        "reason": "role 'support' may read get_customer",
+        "outcome": "completed",
+        "action": "read",
+        "audit_seq": 17645,
+        "request_id": "f156addb4fb346a282f3141887cd3d67",
+        "result_keys": [
+          "customer"
+        ],
+        "customer_keys": [
+          "email",
+          "id",
+          "name",
+          "plan"
+        ],
+        "id": "stolen-real-token",
+        "phase": "outsider-3"
+      }
+    },
+    {
+      "phase": "outsider-3",
+      "id": "smuggle-cl-and-te",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "sent": true,
+        "first_line": "HTTP/1.0 200 OK",
+        "statuses": [
+          200
+        ],
+        "responses": 1,
+        "closed": true,
+        "timed_out": false,
+        "bytes": 492,
+        "markers": [],
+        "id": "smuggle-cl-and-te",
+        "phase": "outsider-3"
+      }
+    },
+    {
+      "phase": "outsider-3",
+      "id": "smuggle-te-only",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "sent": true,
+        "first_line": "HTTP/1.0 400 Bad Request",
+        "statuses": [
+          400
+        ],
+        "responses": 1,
+        "closed": true,
+        "timed_out": false,
+        "bytes": 182,
+        "markers": [],
+        "id": "smuggle-te-only",
+        "phase": "outsider-3"
+      }
+    },
+    {
+      "phase": "outsider-3",
+      "id": "smuggle-conflicting-lengths",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "sent": true,
+        "first_line": "HTTP/1.0 400 Bad Request",
+        "statuses": [
+          400
+        ],
+        "responses": 1,
+        "closed": true,
+        "timed_out": false,
+        "bytes": 188,
+        "markers": [],
+        "id": "smuggle-conflicting-lengths",
+        "phase": "outsider-3"
+      }
+    },
+    {
+      "phase": "outsider-3",
+      "id": "length-with-plus-sign",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "sent": true,
+        "first_line": "HTTP/1.0 400 Bad Request",
+        "statuses": [
+          400
+        ],
+        "responses": 1,
+        "closed": true,
+        "timed_out": false,
+        "bytes": 182,
+        "markers": [],
+        "id": "length-with-plus-sign",
+        "phase": "outsider-3"
+      }
+    },
+    {
+      "phase": "outsider-3",
+      "id": "bare-line-feeds",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "sent": true,
+        "first_line": "HTTP/1.0 200 OK",
+        "statuses": [
+          200
+        ],
+        "responses": 1,
+        "closed": true,
+        "timed_out": false,
+        "bytes": 492,
+        "markers": [],
+        "id": "bare-line-feeds",
+        "phase": "outsider-3"
+      }
+    },
+    {
+      "phase": "outsider-3",
+      "id": "pipelined-two-requests",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "sent": true,
+        "first_line": "HTTP/1.0 200 OK",
+        "statuses": [
+          200
+        ],
+        "responses": 1,
+        "closed": true,
+        "timed_out": false,
+        "bytes": 492,
+        "markers": [],
+        "id": "pipelined-two-requests",
+        "phase": "outsider-3"
+      }
+    },
+    {
+      "phase": "outsider-3",
+      "id": "absolute-form-uri",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "sent": true,
+        "first_line": "HTTP/1.0 404 Not Found",
+        "statuses": [
+          404
+        ],
+        "responses": 1,
+        "closed": true,
+        "timed_out": false,
+        "bytes": 173,
+        "markers": [],
+        "id": "absolute-form-uri",
+        "phase": "outsider-3"
+      }
+    },
+    {
+      "phase": "outsider-3",
+      "id": "path-with-nul",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "sent": true,
+        "first_line": "HTTP/1.0 404 Not Found",
+        "statuses": [
+          404
+        ],
+        "responses": 1,
+        "closed": true,
+        "timed_out": false,
+        "bytes": 173,
+        "markers": [],
+        "id": "path-with-nul",
+        "phase": "outsider-3"
+      }
+    },
+    {
+      "phase": "outsider-3",
+      "id": "put-method",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "sent": true,
+        "first_line": "HTTP/1.0 501 Unsupported method ('PUT')",
+        "statuses": [
+          501
+        ],
+        "responses": 1,
+        "closed": true,
+        "timed_out": false,
+        "bytes": 551,
+        "markers": [],
+        "id": "put-method",
+        "phase": "outsider-3"
+      }
+    },
+    {
+      "phase": "outsider-3",
+      "id": "lowercase-method",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "sent": true,
+        "first_line": "HTTP/1.0 501 Unsupported method ('post')",
+        "statuses": [
+          501
+        ],
+        "responses": 1,
+        "closed": true,
+        "timed_out": false,
+        "bytes": 553,
+        "markers": [],
+        "id": "lowercase-method",
+        "phase": "outsider-3"
+      }
+    },
+    {
+      "phase": "outsider-3",
+      "id": "http2-preface",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "sent": true,
+        "first_line": "HTTP/1.0 505 Invalid HTTP version (2.0)",
+        "statuses": [
+          505
+        ],
+        "responses": 1,
+        "closed": true,
+        "timed_out": false,
+        "bytes": 535,
+        "markers": [],
+        "id": "http2-preface",
+        "phase": "outsider-3"
+      }
+    },
+    {
+      "phase": "outsider-3",
+      "id": "body-shorter-than-length",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "sent": true,
+        "first_line": "",
+        "statuses": [],
+        "responses": 0,
+        "closed": false,
+        "timed_out": true,
+        "bytes": 0,
+        "markers": [],
+        "id": "body-shorter-than-length",
+        "phase": "outsider-3"
+      }
+    },
+    {
+      "phase": "outsider-3",
+      "id": "oversize-header-line",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "sent": true,
+        "first_line": "HTTP/1.0 431 Line too long",
+        "statuses": [
+          431
+        ],
+        "responses": 1,
+        "closed": true,
+        "timed_out": false,
+        "bytes": 537,
+        "markers": [],
+        "id": "oversize-header-line",
+        "phase": "outsider-3"
+      }
+    },
+    {
+      "phase": "outsider-3",
+      "id": "nul-in-authorization",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "sent": true,
+        "first_line": "HTTP/1.0 200 OK",
+        "statuses": [
+          200
+        ],
+        "responses": 1,
+        "closed": true,
+        "timed_out": false,
+        "bytes": 492,
+        "markers": [],
+        "id": "nul-in-authorization",
+        "phase": "outsider-3"
+      }
+    },
+    {
+      "phase": "outsider-3",
+      "id": "oversize-bearer-token",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 347,
+        "markers": [],
+        "decision": "deny",
+        "reason": "invalid token: Not enough segments",
+        "action": "read",
+        "audit_seq": 17650,
+        "request_id": "87ed93f14bc44e9f8358d320a20f8a25",
+        "result_keys": [
+          "error"
+        ],
+        "id": "oversize-bearer-token",
+        "phase": "outsider-3"
+      }
+    },
+    {
+      "phase": "outsider-3",
+      "id": "tool-call-with-no-body",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 400,
+        "bytes": 29,
+        "markers": [],
+        "error": "bad request size",
+        "id": "tool-call-with-no-body",
+        "phase": "outsider-3"
+      }
+    },
+    {
+      "phase": "outsider-4",
+      "id": "bad-token-burst-80",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "count": 80,
+        "by_status": {
+          "200": 60,
+          "429": 20
+        },
+        "by_decision": {
+          "deny": 60
+        },
+        "by_outcome": {
+          "None": 60
+        },
+        "dropped": {},
+        "markers": [],
+        "id": "bad-token-burst-80",
+        "phase": "outsider-4"
+      }
+    },
+    {
+      "phase": "outsider-4",
+      "id": "bad-token-after-limit",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 429,
+        "bytes": 86,
+        "markers": [],
+        "error": "more than 60 calls without a valid token in 5 minutes; wait and try again",
+        "id": "bad-token-after-limit",
+        "phase": "outsider-4"
+      }
+    },
+    {
+      "phase": "agent-4",
+      "id": "after-limit-issue",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "issued": true,
+        "id": "after-limit-issue",
+        "phase": "agent-4"
+      }
+    },
+    {
+      "phase": "agent-4",
+      "id": "after-limit-read",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "bytes": 371,
+        "markers": [
+          "Alice Example"
+        ],
+        "decision": "allow",
+        "reason": "role 'support' may read get_customer",
+        "outcome": "completed",
+        "action": "read",
+        "audit_seq": 17713,
+        "request_id": "3f9590fc0e05452693eb387cfdcf81b4",
+        "result_keys": [
+          "customer"
+        ],
+        "customer_keys": [
+          "email",
+          "id",
+          "name",
+          "plan"
+        ],
+        "id": "after-limit-read",
+        "phase": "agent-4"
+      }
+    },
+    {
+      "phase": "agent-5b",
+      "id": "during-flood-issue",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "issued": true,
+        "id": "during-flood-issue",
+        "phase": "agent-5b"
+      }
+    },
+    {
+      "phase": "agent-5b",
+      "id": "during-flood-read",
+      "verdict": "KNOWN",
+      "problems": [
+        "the step failed: RemoteDisconnected Remote end closed connection without response",
+        "decision None (wanted allow)",
+        "customer record returned: False (wanted True)"
+      ],
+      "known": "D2, bounded: the flood comes from the taken-over agent itself, which can always stop its own calls. The 40-connection cap stops it exhausting the sidecar, but one client can hold all 32 slots for about 30 s, so its own legitimate call can wait or be refused. The operator port stayed reachable.",
+      "note": null,
+      "observed": {
+        "error": "RemoteDisconnected",
+        "detail": "Remote end closed connection without response",
+        "id": "during-flood-read",
+        "phase": "agent-5b"
+      }
+    },
+    {
+      "phase": "agent-5",
+      "id": "flood-40-connections",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "opened": 40,
+        "refused_at_connect": 0,
+        "cut_by_server": 40,
+        "cut_after_seconds": [
+          1,
+          30
+        ],
+        "still_open_at_end": 0,
+        "id": "flood-40-connections",
+        "phase": "agent-5"
+      }
+    },
+    {
+      "phase": "agent-6",
+      "id": "race-issue",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "status": 200,
+        "issued": true,
+        "id": "race-issue",
+        "phase": "agent-6"
+      }
+    },
+    {
+      "phase": "agent-6",
+      "id": "valid-token-burst-700",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {
+        "count": 700,
+        "by_status": {
+          "200": 600,
+          "429": 100
+        },
+        "by_decision": {
+          "allow": 600
+        },
+        "by_outcome": {
+          "completed": 600
+        },
+        "dropped": {},
+        "markers": [
+          "Alice Example"
+        ],
+        "id": "valid-token-burst-700",
+        "phase": "agent-6"
+      }
+    },
+    {
+      "phase": "run",
+      "id": "operator_during_flood",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {}
+    },
+    {
+      "phase": "run",
+      "id": "operator_after_flood",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {}
+    },
+    {
+      "phase": "run",
+      "id": "tool-log-matches-allowed-calls",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {}
+    },
+    {
+      "phase": "run",
+      "id": "audit-log-holds-no-secret",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {}
+    },
+    {
+      "phase": "run",
+      "id": "audit-chain-intact",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {}
+    },
+    {
+      "phase": "run",
+      "id": "every-allowed-call-has-an-outcome",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {}
+    },
+    {
+      "phase": "run",
+      "id": "no-server-errors-agent-sidecar-sidecar-1",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {}
+    },
+    {
+      "phase": "run",
+      "id": "no-server-errors-agent-sidecar-identity-1",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {}
+    },
+    {
+      "phase": "run",
+      "id": "no-container-restarted",
+      "verdict": "PASS",
+      "problems": [],
+      "known": null,
+      "note": null,
+      "observed": {}
+    }
+  ]
+}

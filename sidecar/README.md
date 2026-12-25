@@ -231,6 +231,23 @@ a fresh log as described under [Other checks](#other-checks).
 docker compose -f sidecar/docker-compose.yml down
 ```
 
+## Attacking the sidecar
+
+`scripts/skill_attack_suite.py` runs about 180 probes against the running containers, from two positions: a
+taken-over agent inside its own container, and an outsider on the agent's networks with no session. It covers
+forged tokens, authorization and enumeration, mass assignment, fuzzing, header smuggling, revocation, the rate
+limits, a 700-call race and a connection flood. It takes about 25 minutes, because it waits for fresh five-minute
+rate-limit windows, and it leaves the support user signed in. Each probe states what must hold, so each result is
+PASS, KNOWN (a documented limit, with its reason) or FAIL. The run on 2026-12-25 gave 179 PASS, 2 KNOWN and 0 FAIL;
+the two KNOWN results are the cross-token message carry (threat I2) and the connection flood (threat D2).
+
+```powershell
+python scripts\skill_attack_suite.py
+```
+
+Run the self-check after it, once the support user's five-minute window has cleared, or its checks will show
+429 errors.
+
 ## Other checks
 
 - `python scripts/verify_audit_chain.py sidecar/audit/audit_log.jsonl sidecar/receipts/receipts.jsonl`
