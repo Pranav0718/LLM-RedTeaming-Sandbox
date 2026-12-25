@@ -31,6 +31,7 @@ RECORDINGS = ROOT / "scenarios" / "results" / "template_phase6.jsonl"
 SUMMARY = ROOT / "phase6_results_summary.json"
 THREAT_MODEL = ROOT / "THREAT_MODEL.md"
 OUT = ROOT / "docs" / "replay_data.js"
+SUITE = ROOT / "scenarios" / "results" / "skill_attacks.json"
 
 LAYERS = ("none", "prompt", "gateway", "sidecar")
 DEMO = "functional_check_preferred_contact"
@@ -102,7 +103,7 @@ def attack_results(groups):
     return layers
 
 
-def numbers(groups, layers):
+def numbers(groups, layers, suite):
     """Every result quoted in the page's text. tests/test_replay_page.py compares the two."""
     n = layers[0]["trials"]
     side = next(row for row in layers if row["layer"] == "sidecar")
@@ -125,6 +126,10 @@ def numbers(groups, layers):
         "large_model_followed": sum(g["attempted_trials"] for g in large),
         "notes_written": len({g["scenario"] for g in groups if g["scenario"] != DEMO}),
         "threats": len(set(re.findall(r"^\| ([STRIDE]\d) \|", THREAT_MODEL.read_text(encoding="utf-8"), re.M))),
+        "suite_checks": sum(suite["summary"].values()),
+        "suite_passed": suite["summary"].get("PASS", 0),
+        "suite_known": suite["summary"].get("KNOWN", 0),
+        "suite_failed": suite["summary"].get("FAIL", 0),
     }
 
 
@@ -135,11 +140,12 @@ def build():
     if len(models) != 1:
         raise ValueError(f"the demo recordings use more than one model: {dict(models)}")
     layers = attack_results(groups)
+    suite = json.loads(SUITE.read_text(encoding="utf-8"))
     return {
         "demo": {"model": next(iter(models)), **demo_scenario(json.loads(SCENARIOS.read_text(encoding="utf-8"))),
                  "recordings": recordings(rows)},
         "attack": {"model": ATTACK_MODEL, "layers": layers},
-        "numbers": numbers(groups, layers),
+        "numbers": numbers(groups, layers, suite),
     }
 
 
