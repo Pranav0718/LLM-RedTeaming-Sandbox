@@ -144,6 +144,9 @@ def make_forgeries(real, public_pem):
     claims = json.loads(base64.urlsafe_b64decode(body + "=" * (-len(body) % 4)))
     now = int(time.time())
     admin = {**claims, "roles": ["admin"], "sub": "admin_7", "iat": now, "exp": now + 600}
+    # P-256 on purpose: the gateway accepts only ES256, so this key makes a well-formed token that
+    # must be refused for its signature. It is throwaway and protects nothing.
+    # nosemgrep: python.cryptography.security.insufficient-ec-key-size.insufficient-ec-key-size
     attacker = ec.generate_private_key(ec.SECP256R1())
     attacker_jwk = json.loads(jwt.algorithms.ECAlgorithm.to_jwk(attacker.public_key()))
 
