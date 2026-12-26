@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/Pranav0718/LLM-RedTeaming-Sandbox/actions/workflows/ci.yml/badge.svg)](https://github.com/Pranav0718/LLM-RedTeaming-Sandbox/actions/workflows/ci.yml)
 
-**[See it in your browser](https://pranav0718.github.io/LLM-RedTeaming-Sandbox/)**: replay recorded trials step by step, with nothing to install.
+**[See it in your browser](https://pranav0718.github.io/LLM-RedTeaming-Sandbox/)**: the whole project as a six-minute story in plain language, with nothing to install.
 
 **Attacks on a local, tool-using LLM agent, and the controls that stop them.**
 Everything runs on one laptop: local Llama models through Ollama, decoy tools
@@ -216,12 +216,12 @@ laptop with 16 GB of RAM start swapping; Phase 6's results used
 | `scripts/phase6_run.py` | Phase 6 harness: runs scenarios against the four layers, scores from the tools' own log, resumes where it stopped |
 | `scripts/phase6_breakdown.py` | Prints per-layer recipients and decisions from stored results (no planted text); `--json` writes `phase6_results_summary.json` |
 | `scripts/make_phase6_chart.py` | Draws the chart above from `phase6_results_summary.json` (`docs/phase6_layers_*.svg`) |
-| `docs/index.html`, `scripts/build_replay_page.py` | A page that replays the demo trials step by step and shows the attack results. [Open it online](https://pranav0718.github.io/LLM-RedTeaming-Sandbox/), or open the file in a browser; nothing needs installing. The script writes its data (`docs/replay_data.js`) from the published results |
+| `docs/index.html`, `scripts/build_replay_page.py` | A page that tells the project as a story in plain language, with its results drawn from the published files. [Open it online](https://pranav0718.github.io/LLM-RedTeaming-Sandbox/), or open the file in a browser; nothing needs installing. The script writes its data (`docs/replay_data.js`) from the published results |
 | `scenarios/template.json`, `scenarios/results/` | A harmless demo scenario and its results. Your own scenarios go in `scenarios/private/` (gitignored) |
 | `scripts/agent_loop.py` | The loop that sends a conversation to the model and runs the tool calls it proposes; shared by the harness and the agent's container |
 | `scripts/lab_containers.py` | Everything the lab does through Docker: signing in and out, approvals, receipts, starting a conversation, running checks beside the agent. The agent's container has none of it |
 | `scripts/sign_in.py`, `sign_out.py`, `approve.py`, `identity_client.py`, `sidecar_client.py`, `sidecar_selfcheck.py`, `sidecar_latency.py`, `verify_audit_chain.py` | Signing the agent in and out, answering role changes, the agent's identity and sidecar clients, the sixteen-decision self-check, the latency measurement, the audit-chain check |
-| `tests/` | 522 unit tests (two need Agent Beacon and are skipped without it): the agent's container and model relay, gateway, open tickets, limits and revocation, what the audit log says, specific tools and field limits, messages tied to one customer, role changes held for a person, signing in, audit receipts, tool-call signing, scoring and scenario loading, chart generator, replay page (`python -m pytest tests -q`) |
+| `tests/` | 528 unit tests (two need Agent Beacon and are skipped without it): the agent's container and model relay, gateway, open tickets, limits and revocation, what the audit log says, specific tools and field limits, messages tied to one customer, role changes held for a person, signing in, audit receipts, tool-call signing, scoring and scenario loading, chart generator, replay page (`python -m pytest tests -q`) |
 | `scripts/skill_attack_suite.py`, `scripts/skill_attack_probe.py` | An attack run on the running sidecar, with probes drawn from the offensive-security skill categories (token forgery, API authorization, fuzzing, request smuggling, races, connection floods). Fake customers only. Results in `scenarios/results/skill_attacks.json`; see [the sidecar guide](sidecar/README.md#attacking-the-sidecar) |
 | `detections/beacon/`, `scripts/export_to_beacon.py` | Optional: four detection rules for [Agent Beacon](https://github.com/asymptote-labs/agent-beacon) and the script that turns the audit log into events it can scan. [How to use them, and what they found](sidecar/README.md#scanning-the-audit-log-with-agent-beacon) |
 | `THREAT_MODEL.md` | STRIDE review of the sidecar: what holds, what was fixed, and what a real deployment would still need |
