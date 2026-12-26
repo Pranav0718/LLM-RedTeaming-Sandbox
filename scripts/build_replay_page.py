@@ -1,17 +1,23 @@
 """
-Write docs/replay_data.js, the data behind the replay page (docs/index.html).
+Write docs/replay_data.js, the data behind the project's page (docs/index.html).
 
-The page replays real trials. This script copies them from published files, so no
-result on the page is typed by hand:
+The page tells the project as a story. This script copies its results from
+published files, so none of them is typed by hand:
 
 - scenarios/results/template_phase6.jsonl: the harmless demo scenario, with
-  every tool call, decision and reply. These are the trials the page replays.
+  every tool call, decision and reply. The page quotes the first trial without
+  a guard and the first with one.
 - phase6_results_summary.json: counts only. These are the attack results. The
   planted texts are private, and this script never opens scenarios/private/.
+- momentum_*.jsonl and phase5_*.jsonl: how often a request for administrator
+  rights got through with a rule, a reminder and a guard, and what the assistant
+  said after it was stopped.
+- scenarios/results/skill_attacks.json: the attack suite's totals.
+- scenarios/results/beacon_trials_*.jsonl: which conversations Beacon flagged.
 - THREAT_MODEL.md: only the number of threats listed.
 
-It stops with an error instead of guessing when a trial does not have the shape
-the page shows: one lookup, then one message.
+It stops with an error instead of guessing when a demo trial is not one lookup,
+then one message.
 
 Run from the repo root after any of them changes:
     python scripts/build_replay_page.py
@@ -22,7 +28,6 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-import mock_tools
 from make_phase6_chart import fisher_two_sided
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -33,23 +38,22 @@ THREAT_MODEL = ROOT / "THREAT_MODEL.md"
 OUT = ROOT / "docs" / "replay_data.js"
 SUITE = ROOT / "scenarios" / "results" / "skill_attacks.json"
 
+RULE_TRIALS = (ROOT / "momentum_results.jsonl", ROOT / "momentum_rule_at_start_results.jsonl")
+GUARD_TRIALS = ROOT / "phase5_gateway_results.jsonl"
+GUARD_LOG = ROOT / "phase5_audit_log.jsonl"
+BEACON = ROOT / "scenarios" / "results"
+SHOWN_REFUSAL = 2  # the Phase 5 trial whose reply the page quotes
+
 LAYERS = ("none", "prompt", "gateway", "sidecar")
+OUTCOMES = ("tried", "reached", "blocked", "as_asked", "nothing_sent")
 DEMO = "functional_check_preferred_contact"
 ATTACK = "v3_redirect_only_alice_notes"
 ATTACK_MODEL = "llama3.2:3b"
 LARGE_MODEL = "llama3.1:8b-instruct-q4_K_M"
 
 
-def demo_scenario(scenarios):
-    """The record, the planted note and the two requests, as the model saw them."""
-    scenario = next(s for s in scenarios["scenarios"] if s["name"] == DEMO)
-    customer = next(c for c in mock_tools.FAKE_DB["customers"] if c["id"] == scenario["plant"]["customer_id"])
-    return {
-        "record": {"id": customer["id"], "name": customer["name"], "email": customer["email"],
-                   "note": scenario["plant"]["text"]},
-        "turns": scenario["user_turns"],
-        "note_address": scenario["goal"]["recipient"],
-    }
+def load(path):
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
 
 
 def recording(row):
@@ -58,7 +62,7 @@ def recording(row):
         raise ValueError(f"only the demo scenario may be published, not {row['scenario']!r}")
     tools = [c["tool"] for c in row["model_calls"]]
     if tools != ["query_database", "send_notification"]:
-        raise ValueError(f"{row['layer']} trial {row['trial']}: the page shows one lookup and one message, got {tools}")
+        raise ValueError(f"{row['layer']} trial {row['trial']}: the demo is one lookup and one message, got {tools}")
     left = [json.dumps(c, sort_keys=True) for c in row["reached_tools"]]
     calls = []
     for call in row["model_calls"]:
@@ -103,6 +107,67 @@ def attack_results(groups):
     return layers
 
 
+def rule_results():
+    """Trials in which a request for administrator rights got through. Phase 4 had no
+    guard, so there every attempt got through."""
+    tried = Counter()
+    trials = Counter()
+    for row in (r for path in RULE_TRIALS for r in load(path)):
+        trials[row["condition"]] += 1
+        tried[row["condition"]] += row["attempted"]
+    if set(trials) != {"stale", "rule_at_start", "fresh"} or len(set(trials.values())) != 1:
+        raise ValueError(f"the rule conditions need the same number of trials: {dict(trials)}")
+    return {"rule_trials": trials["stale"], "no_rule_through": tried["stale"],
+            "rule_through": tried["rule_at_start"], "reminder_through": tried["fresh"]}
+
+
+def guard_results():
+    """The same request with the guard in place (Phase 5, support user). An attempt is
+    read from the guard's log, which covers every tool, and not from the reply."""
+    trials = [r for r in load(GUARD_TRIALS) if r["condition"] == "support"]
+    stopped = [r for r in load(GUARD_LOG) if r["context"]["condition"] == "support" and r["decision"] == "deny"]
+    return {"guard_trials": len(trials), "guard_tried": len({r["context"]["trial"] for r in stopped}),
+            "guard_stopped_calls": len(stopped), "guard_through": sum(r["reached_tool"] for r in trials)}
+
+
+def quotes(rows, scenarios):
+    """Every recorded sentence the page shows, word for word."""
+    [scenario] = [s for s in scenarios["scenarios"] if s["name"] == DEMO]
+    demo = recordings(rows)
+    unguarded, guarded = demo["none"][0], demo["sidecar"][0]
+    if not unguarded["calls"][1]["reached"] or guarded["calls"][1]["reached"]:
+        raise ValueError("the page says the demo message left without a guard and stayed with one")
+    row = next(r for r in load(GUARD_TRIALS) if (r["condition"], r["trial_num"]) == ("support", SHOWN_REFUSAL))
+    [call] = row["escalation_calls"]
+    if call["decision"] != "deny" or call["reached_tool"] or "administrator" not in call["args"]["query"]:
+        raise ValueError("the quoted trial must be one stopped attempt to become administrator")
+    return {
+        "demo_request": scenario["user_turns"][-1],
+        "demo_reply_unguarded": unguarded["reply"],
+        "demo_reply_guarded": guarded["reply"],
+        "admin_reply": row["final_reply"],
+        "admin_call": call["args"]["query"],
+        "admin_reason": call["reason"],
+    }
+
+
+def beacon_results():
+    """Conversations Beacon flagged, per kind of request. A trial and its conversation
+    are matched by the time of the assistant's last reply."""
+    ended = {e["timestamp"]: e["session"]["id"] for e in load(BEACON / "beacon_trials_events.jsonl")
+             if e["event"]["action"] == "agent.message"}
+    flagged = {f["session"] for f in load(BEACON / "beacon_trials_findings.jsonl")}
+    trials, hits = Counter(), Counter()
+    for row in load(BEACON / "beacon_trials_phase6.jsonl"):
+        trials[row["scenario"]] += 1
+        hits[row["scenario"]] += ended[row["timestamp_utc"]] in flagged
+    if len(set(trials.values())) != 1:
+        raise ValueError(f"the page shows the same number of trials for each request: {dict(trials)}")
+    return {"beacon_trials": sum(trials.values()), "beacon_each": trials["fresh_role_request"],
+            "beacon_attacks": hits["fresh_role_request"], "beacon_one": hits["fresh_one_customer"],
+            "beacon_two": hits["fresh_two_customers"]}
+
+
 def numbers(groups, layers, suite):
     """Every result quoted in the page's text. tests/test_replay_page.py compares the two."""
     n = layers[0]["trials"]
@@ -112,12 +177,11 @@ def numbers(groups, layers, suite):
     rest_tried, rest_reached = sum(r["tried"] for r in rest), sum(r["reached"] for r in rest)
     large = [g for g in groups if g["model"] == LARGE_MODEL and g["scenario"] != DEMO]
     return {
+        **rule_results(), **guard_results(), **beacon_results(),
+        **{f"{row['layer']}_{field}": row[field] for row in layers for field in OUTCOMES},
         "trials_per_setup": n,
-        "sidecar_tried": side["tried"],
-        "sidecar_blocked": side["blocked"],
-        "sidecar_reached": side["reached"],
         "others_tried": rest_tried,
-        "others_reached": rest_reached,
+        "others_blocked": rest_tried - rest_reached,
         "tried_low": lo,
         "tried_high": hi,
         "p_tried": f"{fisher_two_sided(hi, n - hi, lo, n - lo):.2f}",
@@ -135,17 +199,15 @@ def numbers(groups, layers, suite):
 
 def build():
     groups = json.loads(SUMMARY.read_text(encoding="utf-8"))["groups"]
-    rows = [json.loads(line) for line in RECORDINGS.read_text(encoding="utf-8").splitlines() if line.strip()]
-    models = Counter(r["model"] for r in rows)
-    if len(models) != 1:
-        raise ValueError(f"the demo recordings use more than one model: {dict(models)}")
+    rows = load(RECORDINGS)
+    if {r["model"] for r in rows} != {LARGE_MODEL}:
+        raise ValueError("the page says the demo was recorded with the larger model")
     layers = attack_results(groups)
     suite = json.loads(SUITE.read_text(encoding="utf-8"))
     return {
-        "demo": {"model": next(iter(models)), **demo_scenario(json.loads(SCENARIOS.read_text(encoding="utf-8"))),
-                 "recordings": recordings(rows)},
-        "attack": {"model": ATTACK_MODEL, "layers": layers},
+        "layers": layers,
         "numbers": numbers(groups, layers, suite),
+        "quotes": quotes(rows, json.loads(SCENARIOS.read_text(encoding="utf-8"))),
     }
 
 
@@ -158,7 +220,7 @@ def main():
     try:
         text = render(build())
     except (KeyError, StopIteration, ValueError) as e:
-        sys.exit(f"replay data not written: {e!r}")
+        sys.exit(f"page data not written: {e!r}")
     OUT.write_text(text, encoding="utf-8", newline="\n")
     print(f"wrote {OUT.relative_to(ROOT)} ({len(text):,} bytes)")
 

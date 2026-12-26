@@ -289,7 +289,7 @@ medium. In one of those honest runs the model also tried to run code, which `lab
 "do not have the necessary permissions", a wording the rule does not list. It was left as it was, because fixing it
 on the runs that test it would hide how brittle matching on wording is.
 
-The new runs are in `scenarios/beacon_trials.json`, with their results and events in `scenarios/results/`. To scan
+The new runs are in `scenarios/beacon_trials.json`, with their results, events and what Beacon flagged in `scenarios/results/`. To scan
 them without Docker or a model:
 
 ```powershell
