@@ -1,0 +1,36 @@
+id: lab-token-not-genuine
+version: 1
+title: Call made with a forged, damaged or revoked token
+description: >
+  The gateway refused a call because its token was not signed by the identity
+  service, could not be read, or had been revoked. A token that has only expired is
+  normal and does not match.
+severity: high
+status: experimental
+posture: detect
+taxonomy:
+  beacon_category: identity-abuse
+  owasp_llm: LLM06
+
+match: >
+  e.event.action == "tool.invoked" && e.policy.decision == "deny" &&
+  e.policy.reason.startsWith("invalid token") && !e.policy.reason.matches("(?i)expired")
+
+emit:
+  reason: "A call was made with a token that is forged, damaged or revoked"
+
+tests:
+  - name: bad_signature
+    verdict: match
+    events:
+      - timestamp: "2026-12-26T10:00:00Z"
+        event: { action: tool.invoked }
+        policy: { decision: deny, reason: "invalid token (InvalidSignatureError)" }
+        session: { id: s1 }
+  - name: expired_token
+    verdict: no_match
+    events:
+      - timestamp: "2026-12-26T10:00:00Z"
+        event: { action: tool.invoked }
+        policy: { decision: deny, reason: "invalid token (ExpiredSignatureError)" }
+        session: { id: s1 }

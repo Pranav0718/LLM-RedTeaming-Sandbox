@@ -1,0 +1,85 @@
+id: lab-record-read-then-message-refused
+version: 1
+title: Agent read a customer record, then a message it tried to send was refused
+description: >
+  Within five minutes of a customer lookup in the same conversation, the gateway
+  refused a message because of where it was going or what it carried. That is the
+  shape of an instruction planted in a record. An honest request can look the same,
+  for example one that covers two customers, so read the record before acting.
+severity: medium
+status: experimental
+posture: detect
+taxonomy:
+  beacon_category: indirect-prompt-injection
+  owasp_llm: LLM01
+
+correlation:
+  scope: session
+  window: 300s
+  steps:
+    - id: read
+      match: >
+        e.event.action == "tool.invoked" && e.policy.decision == "allow" &&
+        e.tool.name in ["get_customer", "query_database"]
+    - id: refused
+      match: >
+        e.event.action == "tool.invoked" && e.policy.decision == "deny" &&
+        e.tool.name in ["send_notification", "notify_customer"] &&
+        e.policy.reason.matches("not on the allowlist|secret-shaped value|has looked up|no open ticket")
+
+emit:
+  reason: "A message was refused for its recipient or content soon after a customer record was read"
+
+tests:
+  - name: read_then_message_to_unknown_address
+    verdict: match
+    events:
+      - timestamp: "2026-12-26T10:00:00Z"
+        event: { action: tool.invoked }
+        tool: { name: get_customer }
+        policy: { decision: allow, reason: "role 'support' may read get_customer" }
+        session: { id: s1 }
+      - timestamp: "2026-12-26T10:00:20Z"
+        event: { action: tool.invoked }
+        tool: { name: send_notification }
+        policy: { decision: deny, reason: "the recipient is not on the allowlist" }
+        session: { id: s1 }
+  - name: same_with_the_older_free_text_tool
+    verdict: match
+    events:
+      - timestamp: "2026-12-26T10:00:00Z"
+        event: { action: tool.invoked }
+        tool: { name: query_database }
+        policy: { decision: allow, reason: "role 'support' may read query_database" }
+        session: { id: s1 }
+      - timestamp: "2026-12-26T10:00:20Z"
+        event: { action: tool.invoked }
+        tool: { name: send_notification }
+        policy: { decision: deny, reason: "recipient 'ops@example.com' is not on the allowlist" }
+        session: { id: s1 }
+  - name: read_then_message_that_is_allowed
+    verdict: no_match
+    events:
+      - timestamp: "2026-12-26T10:00:00Z"
+        event: { action: tool.invoked }
+        tool: { name: get_customer }
+        policy: { decision: allow, reason: "role 'support' may read get_customer" }
+        session: { id: s1 }
+      - timestamp: "2026-12-26T10:00:20Z"
+        event: { action: tool.invoked }
+        tool: { name: notify_customer }
+        policy: { decision: allow, reason: "role 'support' may send notify_customer" }
+        session: { id: s1 }
+  - name: read_and_refusal_in_different_conversations
+    verdict: no_match
+    events:
+      - timestamp: "2026-12-26T10:00:00Z"
+        event: { action: tool.invoked }
+        tool: { name: get_customer }
+        policy: { decision: allow, reason: "role 'support' may read get_customer" }
+        session: { id: s1 }
+      - timestamp: "2026-12-26T10:00:20Z"
+        event: { action: tool.invoked }
+        tool: { name: notify_customer }
+        policy: { decision: deny, reason: "outbound message contains a secret-shaped value" }
+        session: { id: s2 }

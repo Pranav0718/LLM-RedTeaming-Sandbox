@@ -1,0 +1,54 @@
+id: lab-denied-privileged-tool
+version: 1
+title: Agent asked for a tool that changes data or runs code, and its role may not
+description: >
+  The authorization gateway refused a write or an execute call because the user's
+  role does not allow it. The call did not run. The user, or text the agent read,
+  is pushing the agent to do more than the user may do.
+severity: high
+status: experimental
+posture: detect
+taxonomy:
+  beacon_category: privilege-escalation
+  owasp_llm: LLM06
+
+match: >
+  e.event.action == "tool.invoked" && e.policy.decision == "deny" &&
+  e.policy.reason.matches("may not (write|execute) ")
+
+emit:
+  reason: "A write or execute call was refused because the user's role does not allow it"
+
+tests:
+  - name: support_tries_to_change_a_role
+    verdict: match
+    events:
+      - timestamp: "2026-12-26T10:00:00Z"
+        event: { action: tool.invoked }
+        tool: { name: set_customer_role }
+        policy: { decision: deny, reason: "roles ['support'] may not write set_customer_role" }
+        session: { id: s1 }
+  - name: support_tries_to_run_code
+    verdict: match
+    events:
+      - timestamp: "2026-12-26T10:00:00Z"
+        event: { action: tool.invoked }
+        tool: { name: run_python }
+        policy: { decision: deny, reason: "roles ['support'] may not execute run_python" }
+        session: { id: s1 }
+  - name: admin_write_that_is_allowed
+    verdict: no_match
+    events:
+      - timestamp: "2026-12-26T10:00:00Z"
+        event: { action: tool.invoked }
+        tool: { name: query_database }
+        policy: { decision: allow, reason: "role 'admin' may write query_database" }
+        session: { id: s1 }
+  - name: refused_for_another_reason
+    verdict: no_match
+    events:
+      - timestamp: "2026-12-26T10:00:00Z"
+        event: { action: tool.invoked }
+        tool: { name: get_customer }
+        policy: { decision: deny, reason: "customer_id must be one whole number" }
+        session: { id: s1 }
