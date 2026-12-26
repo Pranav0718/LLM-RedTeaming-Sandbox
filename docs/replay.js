@@ -1,5 +1,6 @@
-// Draws the pictures in the story from replay_data.js. The text and its numbers are
-// in index.html, so the page still reads as a story when this script doesn't run.
+// Draws the pictures in the plain story from replay_data.js, and starts the 3D version
+// (stage.js) when mode.js picked it. The text and its numbers are in index.html, so the
+// page still reads as a story when this script doesn't run.
 "use strict";
 
 (() => {
@@ -89,4 +90,30 @@
     if (now) show(now.target);
   }, { rootMargin: "-45% 0px -45% 0px" });
   ways.forEach((way) => watcher.observe(way));
+
+  // The 3D version. If anything about it fails, the plain story takes over.
+  const root = document.documentElement;
+  const version = new URL(document.currentScript.src).search;
+  let stopFilm = null;
+  function plain() {
+    root.classList.remove("cinema");
+    stopFilm?.();
+    stopFilm = null;
+    $("switch").hidden = !window.WebGL2RenderingContext;
+  }
+  async function cinema() {
+    root.classList.add("cinema");
+    window.scrollTo(0, 0);
+    try {
+      const { start } = await import(`./stage.js${version}`);
+      stopFilm = await start($("film"), window.REPLAY);
+    } catch (error) {
+      console.warn("The 3D version did not start, so this is the plain one.", error);
+      plain();
+      $("switch").hidden = true;
+    }
+  }
+  $("to-plain").addEventListener("click", () => { plain(); window.scrollTo(0, 0); });
+  $("to-film").addEventListener("click", cinema);
+  if (root.classList.contains("cinema")) cinema(); else plain();
 })();

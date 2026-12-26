@@ -1,0 +1,2 @@
+# Published as downloaded: the tests compare these files with the originals' hashes.
+docs/vendor/** -text linguist-vendored
