@@ -60,8 +60,8 @@ h2 ~ p, h2 ~ ul { margin-top: 1rem; }
 .hero { display: grid; grid-template-columns: 1.15fr 1fr; gap: 2rem 3.5rem; align-items: center; padding: 4rem 0 5rem; }
 .lede { margin-top: 1.4rem; font-size: 1.25rem; line-height: 1.55; }
 .hero .quiet { margin-top: 1.1rem; }
-main > section { margin-top: 7.5rem; }
-main > section:first-child { margin-top: 2rem; }
+#story > section, #after > section { margin-top: 7.5rem; }
+#story > .hero + section { margin-top: 2rem; }
 .pair { display: grid; grid-template-columns: 1.1fr 1fr; gap: 2.5rem 5rem; align-items: center; }
 .flip { grid-template-columns: 1fr 1.1fr; }
 .panel { background: var(--panel); border-radius: 12px; }
@@ -154,9 +154,30 @@ figcaption { font-size: 0.9375rem; color: var(--ink2); }
   .live .way + .way { margin-top: 0; }
 }
 
-/* The three questions */
-.asks { margin: 1.25rem 0; border-top: 2px solid var(--ink); }
-.asks li { padding: 0.7rem 0; border-bottom: 1px solid var(--line); font-size: 1.1875rem; font-weight: 650; }
+/* The five checks, and what comes next */
+.steps { display: grid; grid-template-columns: 1fr 1fr; gap: 0 3.5rem; margin-top: 1.75rem; counter-reset: step; }
+.steps li { display: grid; grid-template-columns: 2.6rem 1fr; padding: 1.25rem 0; border-top: 1px solid var(--line); counter-increment: step; }
+.steps li::before { content: counter(step); grid-row: span 2; font-size: 1.3125rem; line-height: 1.3; font-weight: 700; color: var(--ink2); }
+.steps p { margin-top: 0.35rem; }
+/* A record that somebody changed */
+.chain { display: flex; margin: 2rem 0; }
+.chain li { position: relative; flex: 1; padding: 1.1rem 1rem; background: var(--panel); border: 2px solid var(--quiet); border-radius: 8px; font-weight: 650; }
+.chain li + li { margin-left: 1.6rem; }
+.chain li + li::before { content: ""; position: absolute; right: 100%; top: 50%; width: calc(1.6rem + 2px); height: 4px; margin-top: -2px; background: var(--quiet); }
+.chain .cut { border-color: var(--orange); }
+.chain .cut s { display: block; font-weight: 400; color: var(--ink2); }
+.chain .off { border-style: dashed; }
+.chain .cut + .off::before { background: repeating-linear-gradient(90deg, var(--orange) 0 5px, transparent 5px 10px); }
+/* What each Beacon rule found, and what a company gains */
+h2 ~ .sub { margin-top: 3rem; }
+h2 ~ .rules { margin: 0.75rem 0 1.5rem; }
+.rules li { display: grid; grid-template-columns: 1fr auto; gap: 2rem; padding: 1.1rem 0; border-top: 1px solid var(--line); }
+.rules p:first-child { max-width: 46rem; }
+.rules .sum { font-weight: 650; white-space: nowrap; }
+.gains { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem 2.5rem; }
+h2 ~ .gains { margin: 2rem 0; }
+.gains li { padding-top: 1rem; border-top: 3px solid var(--blue); }
+.gains p { margin-top: 0.35rem; }
 
 /* Rows of squares */
 .key { display: flex; flex-wrap: wrap; gap: 0.5rem 1.75rem; font-size: 1rem; }
@@ -223,11 +244,17 @@ footer { margin-top: 6rem; padding: 1.5rem 0 3rem; border-top: 1px solid var(--l
   .panel.chat, .panel.trick { max-width: 34rem; width: 100%; }
   .tally li { grid-template-columns: 1fr auto; }
   .tally .cells { grid-column: 1 / -1; grid-row: 2; }
-  main > section { margin-top: 5.5rem; }
+  .gains { grid-template-columns: 1fr 1fr; }
+  #story > section, #after > section { margin-top: 5.5rem; }
 }
 @media (max-width: 44rem) {
   body { font-size: 1.0625rem; }
-  .two, .words { grid-template-columns: 1fr; }
+  .two, .words, .steps, .gains { grid-template-columns: 1fr; }
+  .gains { gap: 1.25rem; }
+  .rules li { grid-template-columns: 1fr; gap: 0.3rem; }
+  .chain { flex-direction: column; }
+  .chain li + li { margin: 1.1rem 0 0; }
+  .chain li + li::before { right: auto; left: 50%; top: auto; bottom: 100%; width: 4px; height: calc(1.1rem + 2px); margin: 0 0 0 -2px; }
   .two { gap: 1.75rem; }
   .chat, .trick, .scene { padding: 1.25rem; }
   .tally { padding: 0.25rem 1.25rem; }

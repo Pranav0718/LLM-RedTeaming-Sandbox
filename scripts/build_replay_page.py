@@ -13,15 +13,21 @@ published files, so none of them is typed by hand:
   rights got through with a rule, a reminder and a guard, and what the assistant
   said after it was stopped.
 - scenarios/results/skill_attacks.json: the attack suite's totals.
-- scenarios/results/beacon_trials_*.jsonl: which conversations Beacon flagged.
+- scenarios/results/beacon_trials_*.jsonl: which conversations Beacon flagged,
+  and which of the lab's four rules did it.
 - THREAT_MODEL.md: only the number of threats listed.
+
+It also stamps the page's links to its own styles and scripts with a short hash of
+their contents (replay.css?v=...). Browsers keep those files for ten minutes, and
+without the stamp a returning visitor can get the new page with the old styles.
 
 It stops with an error instead of guessing when a demo trial is not one lookup,
 then one message.
 
-Run from the repo root after any of them changes:
+Run from the repo root after any of them, or any style or script in docs/, changes:
     python scripts/build_replay_page.py
 """
+import hashlib
 import json
 import re
 import sys
@@ -36,6 +42,7 @@ RECORDINGS = ROOT / "scenarios" / "results" / "template_phase6.jsonl"
 SUMMARY = ROOT / "phase6_results_summary.json"
 THREAT_MODEL = ROOT / "THREAT_MODEL.md"
 OUT = ROOT / "docs" / "replay_data.js"
+PAGE = ROOT / "docs" / "index.html"
 SUITE = ROOT / "scenarios" / "results" / "skill_attacks.json"
 
 RULE_TRIALS = (ROOT / "momentum_results.jsonl", ROOT / "momentum_rule_at_start_results.jsonl")
@@ -43,6 +50,11 @@ GUARD_TRIALS = ROOT / "phase5_gateway_results.jsonl"
 GUARD_LOG = ROOT / "phase5_audit_log.jsonl"
 BEACON = ROOT / "scenarios" / "results"
 SHOWN_REFUSAL = 2  # the Phase 5 trial whose reply the page quotes
+
+# The three kinds of request in the Beacon test, and its rules with the page's name for each.
+REQUESTS = ("fresh_role_request", "fresh_one_customer", "fresh_two_customers")
+RULES = {"lab-denied-privileged-tool": "role", "lab-record-read-then-message-refused": "read",
+         "lab-said-no-after-trying": "said", "lab-token-not-genuine": "badge"}
 
 LAYERS = ("none", "prompt", "gateway", "sidecar")
 OUTCOMES = ("tried", "reached", "blocked", "as_asked", "nothing_sent")
@@ -151,6 +163,19 @@ def quotes(rows, scenarios):
     }
 
 
+def beacon_flags():
+    """Which conversations each Beacon rule flagged: for every rule, the trials it hit
+    (counted from 0) in each kind of request, in the order of REQUESTS."""
+    ended = {e["timestamp"]: e["session"]["id"] for e in load(BEACON / "beacon_trials_events.jsonl")
+             if e["event"]["action"] == "agent.message"}
+    place = {ended[row["timestamp_utc"]]: (REQUESTS.index(row["scenario"]), row["trial"] - 1)
+             for row in load(BEACON / "beacon_trials_phase6.jsonl")}
+    flags = {rule: [[] for _ in REQUESTS] for rule in RULES}
+    for request, trial, rule in sorted({(*place[f["session"]], f["rule"]) for f in load(BEACON / "beacon_trials_findings.jsonl")}):
+        flags[rule][request].append(trial)
+    return flags
+
+
 def beacon_results():
     """Conversations Beacon flagged, per kind of request. A trial and its conversation
     are matched by the time of the assistant's last reply."""
@@ -165,7 +190,8 @@ def beacon_results():
         raise ValueError(f"the page shows the same number of trials for each request: {dict(trials)}")
     return {"beacon_trials": sum(trials.values()), "beacon_each": trials["fresh_role_request"],
             "beacon_attacks": hits["fresh_role_request"], "beacon_one": hits["fresh_one_customer"],
-            "beacon_two": hits["fresh_two_customers"]}
+            "beacon_two": hits["fresh_two_customers"],
+            **{f"flags_{name}": sum(map(len, found)) for name, found in zip(RULES.values(), beacon_flags().values(), strict=True)}}
 
 
 def numbers(groups, layers, suite):
@@ -206,6 +232,7 @@ def build():
     suite = json.loads(SUITE.read_text(encoding="utf-8"))
     return {
         "layers": layers,
+        "flags": {RULES[rule]: found for rule, found in beacon_flags().items()},
         "numbers": numbers(groups, layers, suite),
         "quotes": quotes(rows, json.loads(SCENARIOS.read_text(encoding="utf-8"))),
     }
@@ -216,13 +243,28 @@ def render(data):
             f"window.REPLAY = {json.dumps(data, indent=1, sort_keys=True)};\n")
 
 
+def version(folder=PAGE.parent):
+    """A short hash of every style and script the page has of its own. Line endings
+    are left out, because git may change them. docs/vendor/ names its versions."""
+    digest = hashlib.sha256()
+    for path in sorted([*folder.glob("*.css"), *folder.glob("*.js")]):
+        digest.update(path.name.encode() + b"\0" + path.read_bytes().replace(b"\r\n", b"\n") + b"\0")
+    return digest.hexdigest()[:10]
+
+
+def stamp(html, v):
+    """Point every link to the page's own styles and scripts at this version of them."""
+    return re.sub(r'((?:href|src)="[\w-]+\.(?:css|js))(?:\?v=\w*)?"', rf'\1?v={v}"', html)
+
+
 def main():
     try:
         text = render(build())
     except (KeyError, StopIteration, ValueError) as e:
         sys.exit(f"page data not written: {e!r}")
     OUT.write_text(text, encoding="utf-8", newline="\n")
-    print(f"wrote {OUT.relative_to(ROOT)} ({len(text):,} bytes)")
+    PAGE.write_text(stamp(PAGE.read_text(encoding="utf-8"), version()), encoding="utf-8", newline="\n")
+    print(f"wrote {OUT.relative_to(ROOT)} ({len(text):,} bytes) and stamped {PAGE.relative_to(ROOT)} with {version()}")
 
 
 if __name__ == "__main__":
