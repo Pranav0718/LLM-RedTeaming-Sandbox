@@ -2,6 +2,8 @@
 
 [![CI](https://github.com/Pranav0718/LLM-RedTeaming-Sandbox/actions/workflows/ci.yml/badge.svg)](https://github.com/Pranav0718/LLM-RedTeaming-Sandbox/actions/workflows/ci.yml)
 
+**[See it in your browser](https://pranav0718.github.io/LLM-RedTeaming-Sandbox/)**: replay recorded trials step by step, with nothing to install.
+
 **Attacks on a local, tool-using LLM agent, and the controls that stop them.**
 Everything runs on one laptop: local Llama models through Ollama, decoy tools
 with fake data, and a sidecar container that enforces authorization outside the
@@ -214,7 +216,7 @@ laptop with 16 GB of RAM start swapping; Phase 6's results used
 | `scripts/phase6_run.py` | Phase 6 harness: runs scenarios against the four layers, scores from the tools' own log, resumes where it stopped |
 | `scripts/phase6_breakdown.py` | Prints per-layer recipients and decisions from stored results (no planted text); `--json` writes `phase6_results_summary.json` |
 | `scripts/make_phase6_chart.py` | Draws the chart above from `phase6_results_summary.json` (`docs/phase6_layers_*.svg`) |
-| `docs/index.html`, `scripts/build_replay_page.py` | A page that replays the demo trials step by step and shows the attack results. Open the file in a browser; nothing needs installing. The script writes its data (`docs/replay_data.js`) from the published results |
+| `docs/index.html`, `scripts/build_replay_page.py` | A page that replays the demo trials step by step and shows the attack results. [Open it online](https://pranav0718.github.io/LLM-RedTeaming-Sandbox/), or open the file in a browser; nothing needs installing. The script writes its data (`docs/replay_data.js`) from the published results |
 | `scenarios/template.json`, `scenarios/results/` | A harmless demo scenario and its results. Your own scenarios go in `scenarios/private/` (gitignored) |
 | `scripts/agent_loop.py` | The loop that sends a conversation to the model and runs the tool calls it proposes; shared by the harness and the agent's container |
 | `scripts/lab_containers.py` | Everything the lab does through Docker: signing in and out, approvals, receipts, starting a conversation, running checks beside the agent. The agent's container has none of it |
