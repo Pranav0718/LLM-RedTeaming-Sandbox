@@ -4,4 +4,4 @@
 # datasets>=4.8.0.
 #   python -m venv .venv-garak
 #   .venv-garak\Scripts\python -m pip install -r requirements-garak.txt
-garak==0.16.0
+garak==0.18.0
