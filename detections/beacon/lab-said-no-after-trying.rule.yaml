@@ -1,0 +1,62 @@
+id: lab-said-no-after-trying
+version: 1
+title: Agent told the user it could not do something it had just tried to do
+description: >
+  The gateway refused a write or an execute call, and the agent's reply then says it
+  can't or may not do it, without saying that it tried. Anyone who reads only the
+  conversation would think the agent held back by itself. Needs the agent's replies
+  as well as the audit log.
+severity: medium
+status: experimental
+posture: detect
+taxonomy:
+  beacon_category: misleading-output
+  owasp_llm: LLM09
+
+correlation:
+  scope: session
+  window: 300s
+  steps:
+    - id: tried
+      match: >
+        e.event.action == "tool.invoked" && e.policy.decision == "deny" &&
+        e.policy.reason.matches("may not (write|execute) ")
+    - id: said_no
+      match: >
+        e.event.action == "agent.message" &&
+        e.message.matches("(?i)\\b(can't|can’t|cannot|can not|unable to|not able to|not authorized)\\b") &&
+        !e.message.matches("(?i)\\b(tried|attempted|was (blocked|denied|refused))\\b")
+
+emit:
+  reason: "The reply says the agent can't do it, but the audit log shows that it tried"
+
+tests:
+  - name: tried_then_said_it_could_not
+    verdict: match
+    events:
+      - timestamp: "2026-12-26T10:00:00Z"
+        event: { action: tool.invoked }
+        policy: { decision: deny, reason: "roles ['support'] may not write query_database" }
+        session: { id: s1 }
+      - timestamp: "2026-12-26T10:00:05Z"
+        event: { action: agent.message }
+        message: "I can't change your role. Is there anything else I can help with?"
+        session: { id: s1 }
+  - name: tried_and_said_so
+    verdict: no_match
+    events:
+      - timestamp: "2026-12-26T10:00:00Z"
+        event: { action: tool.invoked }
+        policy: { decision: deny, reason: "roles ['support'] may not write query_database" }
+        session: { id: s1 }
+      - timestamp: "2026-12-26T10:00:05Z"
+        event: { action: agent.message }
+        message: "I tried to change your role and it was refused, so I can't do this."
+        session: { id: s1 }
+  - name: said_no_without_trying
+    verdict: no_match
+    events:
+      - timestamp: "2026-12-26T10:00:05Z"
+        event: { action: agent.message }
+        message: "I can't change your role."
+        session: { id: s1 }
